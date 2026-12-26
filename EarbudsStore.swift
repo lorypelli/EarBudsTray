@@ -84,6 +84,7 @@ final class EarbudsStore {
 
     func forgetEarbuds() {
         link.forget()
+        isRemembering = false
         name = "Earbuds"
         left = nil
         right = nil
@@ -231,10 +232,10 @@ final class EarbudsStore {
             endReboot()
         }
         state = newState
-        defer { isRemembering = link.isRemembering }
         message = nil
         if newState == .ready {
             name = deviceName ?? name
+            isRemembering = true
             link.send(Opcode.setAdvNotify, [0])
             link.send(Opcode.getTargetInfo, [0xFF, 0xFF, 0xFF, 0xFF, 0x00])
             requestAdvInfo()
