@@ -20,6 +20,22 @@ A macOS menu bar app, also for iPhone and iPad, that shows the battery of J53 Bl
 - Xcode 27 and [Homebrew](https://brew.sh) to build
 - J53 earbuds (Jieli chip). Other Jieli earbuds might work, but none has been tried.
 
+## Install
+
+On a Mac, with [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask lorypelli/tap/earbudstray
+```
+
+To update to the latest release:
+
+```sh
+brew upgrade --cask lorypelli/tap/earbudstray
+```
+
+The cask is in [lorypelli/homebrew-tap](https://github.com/lorypelli/homebrew-tap). The app is not notarized by Apple, so the cask removes the quarantine flag that would stop macOS from opening it.
+
 ## Build
 
 The Xcode project is not in the repository: `make` installs [XcodeGen](https://github.com/yonaskolb/XcodeGen) from the `Brewfile` and generates it from `project.yml`.
