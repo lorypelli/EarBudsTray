@@ -36,6 +36,7 @@ struct MenuView: View {
         }
         .padding()
         .panelWidth()
+        .fixedSize(horizontal: false, vertical: true)
         .onAppear { store.refresh() }
     }
 
