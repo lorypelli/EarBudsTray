@@ -37,6 +37,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     private var challenge: [UInt8] = []
     private var sequence: UInt8 = 0
     private var startedAt = Date.distantPast
+    private var hasFailed = false
 
     var isRemembering: Bool { rememberedID != nil }
 
@@ -54,9 +55,14 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     }
 
     func connectIfNeeded() {
+        let isExpired = Date().timeIntervalSince(startedAt) > 8
         if let peripheral {
             let isWaiting = rememberedID != nil && peripheral.state != .connected
-            if !isWaiting && phase != .open && Date().timeIntervalSince(startedAt) > 8 {
+            if phase == .open && peripheral.state != .connected {
+                close(.disconnected)
+            } else if isExpired && isWaiting {
+                clearFailure()
+            } else if isExpired && !isWaiting && phase != .open {
                 close(.failed("The earbuds are not responding"))
             }
             return
@@ -71,6 +77,9 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         if let first = known.first {
             connect(first)
         } else {
+            if isExpired {
+                clearFailure()
+            }
             scan()
         }
     }
@@ -95,7 +104,9 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
 
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         switch central.state {
-        case .poweredOn: connectIfNeeded()
+        case .poweredOn:
+            close(.disconnected)
+            connectIfNeeded()
         case .poweredOff: close(.failed("Bluetooth is off"))
         case .unauthorized: close(.failed("Bluetooth access is not allowed"))
         default: close(.disconnected)
@@ -115,6 +126,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
 
     func centralManager(_ central: CBCentralManager, didConnect connected: CBPeripheral) {
         startedAt = Date()
+        hasFailed = false
         onStateChange?(.connecting, connected.name)
         connected.discoverServices([Self.service])
     }
@@ -167,6 +179,12 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         process()
     }
 
+    private func clearFailure() {
+        guard hasFailed else { return }
+        hasFailed = false
+        onStateChange?(.disconnected, nil)
+    }
+
     private func scan() {
         central.scanForPeripherals(withServices: nil)
         Task {
@@ -188,6 +206,8 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         peripheral = nil
         writer = nil
         phase = .deviceAnswer
+        hasFailed = state != .disconnected
+        startedAt = Date()
         if let closing, central.state == .poweredOn {
             central.cancelPeripheralConnection(closing)
         }
