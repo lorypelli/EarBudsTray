@@ -38,10 +38,10 @@ The cask is in [lorypelli/homebrew-tap](https://github.com/lorypelli/homebrew-ta
 
 ## Build
 
-The Xcode project is not in the repository: `make` installs [XcodeGen](https://github.com/yonaskolb/XcodeGen) from the `Brewfile` and generates it from `project.yml`.
+The Xcode project is not in the repository: `make setup generate` installs [XcodeGen](https://github.com/yonaskolb/XcodeGen) from the `Brewfile` and generates it from `project.yml`.
 
 ```sh
-make
+make setup generate
 open EarBudsTray.xcodeproj
 ```
 
@@ -58,7 +58,7 @@ For iPhone and iPad, pick your device in Xcode and set your team under Signing &
 
 ## Development
 
-`make` also formats and lints the Swift files with `swift-format`. Run `make generate` after adding or removing a Swift file.
+`make format lint` formats and lints the Swift files with `swift-format`. Run `make generate` after adding or removing a Swift file.
 
 The app talks to the earbuds over Bluetooth LE using Jieli's RCSP protocol.
 
