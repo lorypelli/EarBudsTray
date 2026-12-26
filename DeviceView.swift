@@ -5,7 +5,6 @@ struct DeviceView: View {
 
     let store: EarbudsStore
     @State private var name = ""
-    @State private var pending: PowerAction?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -18,6 +17,7 @@ struct DeviceView: View {
                 }
                 .disabled(trimmedName.isEmpty || trimmedName.utf8.count > Self.maximumNameLength)
             }
+            .disabled(store.isLocked)
             Text(
                 "Up to \(Self.maximumNameLength) bytes (accented letters and emoji use more). The system may show the old name until you reconnect."
             )
@@ -25,10 +25,11 @@ struct DeviceView: View {
             .foregroundStyle(.secondary)
             Divider()
             HStack {
-                Button("Restart") { pending = .restart }
-                Button("Power off") { pending = .powerOff }
+                Button("Restart") { store.pending = .power(.restart) }
+                Button("Power off") { store.pending = .power(.powerOff) }
             }
-            if let action = pending {
+            .disabled(store.isLocked)
+            if case .power(let action) = store.pending {
                 Confirmation(
                     message: action == .restart
                         ? "The earbuds will disconnect and restart."
@@ -36,9 +37,9 @@ struct DeviceView: View {
                     action: action == .restart ? "Restart" : "Power off"
                 ) {
                     store.reboot(action)
-                    pending = nil
+                    store.pending = nil
                 } cancel: {
-                    pending = nil
+                    store.pending = nil
                 }
             }
             Divider()

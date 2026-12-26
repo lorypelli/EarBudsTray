@@ -48,6 +48,9 @@ struct MenuStatus: View {
 
     var body: some View {
         HStack(spacing: 6) {
+            #if DEBUG
+                Image(systemName: "hammer.fill").font(.system(size: 11))
+            #endif
             Image(systemName: "earbuds").font(.system(size: 15))
             column("L", left)
             column("R", right)

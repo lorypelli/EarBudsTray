@@ -5,7 +5,7 @@ struct CleanView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TargetButtons(isActive: isCleaning) {
+            TargetButtons(store: store, isActive: isCleaning) {
                 store.play(.cleaning($0))
             } stop: {
                 store.stopTone()
@@ -29,8 +29,11 @@ struct TestView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Button("Left / Right") { store.play(.sides) }
-                Button("Sweep") { store.play(.sweep) }
+                Group {
+                    Button("Left / Right") { store.play(.sides) }
+                    Button("Sweep") { store.play(.sweep) }
+                }
+                .disabled(store.isLocked)
                 Spacer()
                 Button("Stop") { store.stopTone() }
                     .disabled(store.tone != .sides && store.tone != .sweep)
@@ -58,7 +61,8 @@ struct FindView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             TargetButtons(
-                isActive: store.ringing != nil, start: store.ring, stop: store.stopRinging)
+                store: store, isActive: store.ringing != nil, start: store.ring,
+                stop: store.stopRinging)
             Text("Makes the earbuds play a loud sound.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -67,31 +71,31 @@ struct FindView: View {
 }
 
 struct TargetButtons: View {
+    let store: EarbudsStore
     let isActive: Bool
     let start: (EarTarget) -> Void
     let stop: () -> Void
-    @State private var pending: EarTarget?
 
     var body: some View {
         HStack {
-            Button("Both") { pending = .both }
-            Button("Left") { pending = .left }
-            Button("Right") { pending = .right }
-            Spacer()
-            Button("Stop") {
-                pending = nil
-                stop()
+            Group {
+                Button("Both") { store.pending = .play(.both) }
+                Button("Left") { store.pending = .play(.left) }
+                Button("Right") { store.pending = .play(.right) }
             }
-            .disabled(!isActive)
+            .disabled(store.isLocked)
+            Spacer()
+            Button("Stop", action: stop)
+                .disabled(!isActive)
         }
-        if let target = pending {
+        if case .play(let target) = store.pending {
             Confirmation(
                 message: "Remove the earbuds from your ears before continuing.", action: "Play"
             ) {
                 start(target)
-                pending = nil
+                store.pending = nil
             } cancel: {
-                pending = nil
+                store.pending = nil
             }
         }
     }

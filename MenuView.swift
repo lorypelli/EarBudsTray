@@ -16,7 +16,10 @@ struct MenuView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
-            if store.isReady {
+            if let action = store.rebooting {
+                ProgressView(action == .restart ? "Restarting…" : "Powering off…")
+                    .frame(maxWidth: .infinity)
+            } else if store.isReady {
                 BatteryRow(store: store)
                 Picker("Section", selection: $tab) {
                     ForEach(Tab.allCases, id: \.self) { tab in
@@ -25,6 +28,7 @@ struct MenuView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+                .disabled(store.isLocked)
                 .onChange(of: tab) { store.report(nil) }
                 section
             } else if store.isRemembering {
@@ -42,12 +46,20 @@ struct MenuView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(store.name).font(.headline)
-            Text(store.isInCall ? "\(store.statusText) · In a call" : store.statusText).font(
-                .caption
-            )
-            .foregroundStyle(.secondary)
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(store.name).font(.headline)
+                Text(store.isInCall ? "\(store.statusText) · In a call" : store.statusText).font(
+                    .caption
+                )
+                .foregroundStyle(.secondary)
+            }
+            #if DEBUG
+                Spacer()
+                Label("Debug", systemImage: "hammer.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            #endif
         }
     }
 

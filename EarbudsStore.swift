@@ -20,6 +20,8 @@ final class EarbudsStore {
     private(set) var ringing: EarTarget?
     private(set) var tone: Tone?
     private(set) var message: String?
+    private(set) var rebooting: PowerAction?
+    var pending: PendingAction?
     var gains = [Double](repeating: 0, count: 10)
     var bass = 0.0
     var treble = 0.0
@@ -36,6 +38,7 @@ final class EarbudsStore {
     @ObservationIgnored private let alerts = BatteryAlerts()
     @ObservationIgnored private var toneTimer: Task<Void, Never>?
     @ObservationIgnored private var ringingTimer: Task<Void, Never>?
+    @ObservationIgnored private var rebootTimer: Task<Void, Never>?
     @ObservationIgnored private var advRequest: UInt8?
     @ObservationIgnored private var address: String?
 
@@ -58,6 +61,8 @@ final class EarbudsStore {
     }
 
     var isReady: Bool { state == .ready }
+
+    var isLocked: Bool { pending != nil || tone != nil || ringing != nil }
 
     var statusText: String {
         switch state {
@@ -118,7 +123,10 @@ final class EarbudsStore {
     }
 
     func reboot(_ action: PowerAction) {
-        link.send(Opcode.reboot, [action.rawValue])
+        guard link.send(Opcode.reboot, [action.rawValue]) != nil else { return }
+        endReboot()
+        rebooting = action
+        rebootTimer = after(30) { [weak self] in self?.rebooting = nil }
     }
 
     func setGameMode(_ enabled: Bool) {
@@ -163,6 +171,11 @@ final class EarbudsStore {
 
     func report(_ failure: String?) {
         message = failure
+    }
+
+    private func endReboot() {
+        rebootTimer?.cancel()
+        rebooting = nil
     }
 
     private func after(_ seconds: Double, perform action: @escaping () -> Void) -> Task<Void, Never>
@@ -211,6 +224,12 @@ final class EarbudsStore {
     }
 
     private func update(_ newState: LinkState, _ deviceName: String?) {
+        if (state == .ready) != (newState == .ready) {
+            pending = nil
+        }
+        if newState == .ready || rebooting == .powerOff {
+            endReboot()
+        }
         state = newState
         defer { isRemembering = link.isRemembering }
         message = nil
@@ -240,6 +259,9 @@ final class EarbudsStore {
             }
             if packet.opcode == Opcode.setAdvInfo {
                 requestAdvInfo()
+            }
+            if packet.opcode == Opcode.reboot {
+                endReboot()
             }
             return
         }

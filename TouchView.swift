@@ -25,8 +25,9 @@ struct TouchView: View {
                 }
             }
         }
+        .disabled(store.isLocked)
         ConfirmedButton(
-            title: "Restore defaults", action: "Restore",
+            store: store, request: .restoreTouch, title: "Restore defaults", action: "Restore",
             message: "All gestures go back to their defaults.",
             perform: store.restoreTouchDefaults)
     }

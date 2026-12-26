@@ -21,25 +21,27 @@ struct Confirmation: View {
 }
 
 struct ConfirmedButton: View {
+    let store: EarbudsStore
+    let request: PendingAction
     let title: String
     let action: String
     let message: String
     let perform: () -> Void
-    @State private var isPending = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Button {
-                isPending = true
+                store.pending = request
             } label: {
                 Text(title).frame(maxWidth: .infinity)
             }
-            if isPending {
+            .disabled(store.isLocked)
+            if store.pending == request {
                 Confirmation(message: message, action: action) {
                     perform()
-                    isPending = false
+                    store.pending = nil
                 } cancel: {
-                    isPending = false
+                    store.pending = nil
                 }
             }
         }
@@ -51,7 +53,7 @@ struct ForgetButton: View {
 
     var body: some View {
         ConfirmedButton(
-            title: "Change earbuds", action: "Change",
+            store: store, request: .forget, title: "Change earbuds", action: "Change",
             message: "The app will connect to the first earbuds it finds.",
             perform: store.forgetEarbuds)
     }

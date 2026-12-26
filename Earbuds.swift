@@ -46,6 +46,14 @@ nonisolated enum PowerAction: UInt8 {
     case powerOff = 1
 }
 
+nonisolated enum PendingAction: Equatable {
+    case power(PowerAction)
+    case play(EarTarget)
+    case restoreAudio
+    case restoreTouch
+    case forget
+}
+
 nonisolated enum EarTarget: UInt8 {
     case both = 0
     case left = 1
