@@ -31,6 +31,7 @@ final class EarbudsStore {
 
     @ObservationIgnored private let link = EarbudsLink()
     @ObservationIgnored private let tonePlayer = TonePlayer()
+    @ObservationIgnored private let alerts = BatteryAlerts()
     @ObservationIgnored private var toneTimer: Task<Void, Never>?
     @ObservationIgnored private var ringingTimer: Task<Void, Never>?
     @ObservationIgnored private var advRequest: UInt8?
@@ -265,6 +266,9 @@ final class EarbudsStore {
         left = Battery(bytes[0])
         right = Battery(bytes[1])
         charger = Battery(bytes[2])
+        alerts.check("Left earbud", left)
+        alerts.check("Right earbud", right)
+        alerts.check("Case", charger)
     }
 
     private func applyAdv(_ attribute: Attribute) {

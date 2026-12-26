@@ -5,6 +5,7 @@ A macOS menu bar app, also for iPhone and iPad, that shows the battery of J53 Bl
 ## Features
 
 - **Battery:** left, right and case, with charging state, also in the macOS menu bar.
+- **Low battery notifications:** at 20%, 10% and 5%, for each earbud and the case.
 - **Audio:** presets, equalizer, bass, treble and game mode.
 - **Touch:** the action of each gesture, per side. On the J53 used for testing, triple tap and long press did not seem to respond.
 - **Clean:** a 30-second low tone that clears the speaker mesh.

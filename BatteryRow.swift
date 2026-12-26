@@ -32,13 +32,30 @@ struct BatteryTile: View {
             ProgressView(value: battery?.level ?? 0, total: 100)
                 .tint(color)
                 .frame(maxWidth: 90)
-            Text(battery?.isCharging == true ? "Charging" : " ").font(.caption2).foregroundStyle(
-                .secondary)
+                .opacity(battery == nil ? 0 : 1)
+                .overlay {
+                    if battery == nil {
+                        Capsule()
+                            .strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1, dash: [3]))
+                            .frame(maxWidth: 90, maxHeight: 8)
+                    }
+                }
+            Text(status).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
     }
 
+    private var status: String {
+        guard let battery else { return "Not detected" }
+        return battery.isCharging ? "Charging" : " "
+    }
+
     private var color: Color {
-        (battery?.level ?? 0) <= 20 ? .red : .green
+        switch battery?.level ?? 0 {
+        case ...10: .red
+        case ...20: .orange
+        case ...50: .yellow
+        default: .green
+        }
     }
 }
