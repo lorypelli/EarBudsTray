@@ -73,7 +73,7 @@ struct MenuStatus: View {
 
 extension View {
     func panelWidth() -> some View {
-        frame(width: 360)
+        frame(width: 376)
     }
 }
 
