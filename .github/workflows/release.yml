@@ -1,0 +1,54 @@
+name: Release
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+concurrency:
+    group: release
+    cancel-in-progress: false
+
+permissions:
+    contents: write
+
+jobs:
+    macos:
+        runs-on: macos-latest
+        steps:
+            - uses: actions/checkout@v7
+            - run: make setup generate
+            - run: xcodebuild -scheme EarBudsTray -configuration Release -derivedDataPath build -destination generic/platform=macOS
+            - run: hdiutil create -volname EarBudsTray -srcfolder build/Build/Products/Release/EarBudsTray.app build/EarBudsTray.dmg
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: macos
+                  path: build/EarBudsTray.dmg
+
+    ios:
+        runs-on: macos-latest
+        steps:
+            - uses: actions/checkout@v7
+            - run: make setup generate
+            - run: xcodebuild -scheme EarBudsTray -configuration Release -derivedDataPath build -destination generic/platform=iOS
+            - run: ditto build/Build/Products/Release-iphoneos/EarBudsTray.app build/Payload/EarBudsTray.app
+            - run: zip -qry EarBudsTray.ipa Payload
+              working-directory: build
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: ios
+                  path: build/EarBudsTray.ipa
+
+    release:
+        needs: [macos, ios]
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/download-artifact@v8
+            - id: date
+              run: echo "version=$(date +%Y.%-m.%-d)" >> "$GITHUB_OUTPUT"
+            - uses: softprops/action-gh-release@v3
+              with:
+                  name: ${{ steps.date.outputs.version }}
+                  tag_name: ${{ steps.date.outputs.version }}
+                  files: macos/EarBudsTray.dmg, ios/EarBudsTray.ipa
+                  fail_on_unmatched_files: true
