@@ -1,5 +1,5 @@
-.PHONY: all setup generate format lint secrets
-all: setup generate format lint secrets
+.PHONY: all setup generate format lint secrets secrets-debug
+all: setup generate format lint secrets secrets-debug
 setup:
 	@brew bundle --no-upgrade
 generate:
@@ -10,3 +10,5 @@ lint:
 	@xcrun swift-format lint *.swift
 secrets:
 	@bash ./secrets.sh
+secrets-debug:
+	@bash ./secrets-debug.sh

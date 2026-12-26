@@ -38,10 +38,10 @@ The cask is in [lorypelli/homebrew-tap](https://github.com/lorypelli/homebrew-ta
 
 ## Build
 
-The Xcode project is not in the repository: `make setup generate` installs [XcodeGen](https://github.com/yonaskolb/XcodeGen) from the `Brewfile` and generates it from `project.yml`.
+The Xcode project is not in the repository: `make setup generate` installs [XcodeGen](https://github.com/yonaskolb/XcodeGen) from the `Brewfile` and generates it from `project.yml`. `make secrets-debug`, needed only once, creates the certificate that signs the Debug build on the Mac.
 
 ```sh
-make setup generate
+make setup generate secrets-debug
 open EarBudsTray.xcodeproj
 ```
 
