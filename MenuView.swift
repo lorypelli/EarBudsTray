@@ -25,6 +25,7 @@ struct MenuView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+                .onChange(of: tab) { store.report(nil) }
                 section
             } else if store.isRemembering {
                 ForgetButton(store: store)

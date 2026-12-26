@@ -29,7 +29,10 @@ struct MenuLabel: View {
     }
 
     private var statusImage: NSImage? {
-        let status = MenuStatus(left: store.left, right: store.right, charger: store.charger)
+        let status =
+            store.isReady
+            ? MenuStatus(left: store.left, right: store.right, charger: store.charger)
+            : MenuStatus(left: nil, right: nil, charger: nil)
         let renderer = ImageRenderer(content: status)
         renderer.scale = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
         let image = renderer.nsImage

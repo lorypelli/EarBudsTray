@@ -4,7 +4,9 @@ import Observation
 @Observable
 final class EarbudsStore {
     private(set) var state = LinkState.disconnected
-    private(set) var name = "Earbuds"
+    private(set) var name = "Earbuds" {
+        didSet { link.remember(name) }
+    }
     private(set) var left: Battery?
     private(set) var right: Battery?
     private(set) var charger: Battery?
@@ -40,6 +42,7 @@ final class EarbudsStore {
     init() {
         link.onStateChange = { [weak self] state, name in self?.update(state, name) }
         link.onPacket = { [weak self] packet in self?.handle(packet) }
+        name = link.rememberedName ?? name
         isRemembering = link.isRemembering
         Task { [weak self] in
             var ticks = 0
@@ -76,7 +79,7 @@ final class EarbudsStore {
 
     func forgetEarbuds() {
         link.forget()
-        isRemembering = false
+        name = "Earbuds"
         left = nil
         right = nil
         charger = nil
@@ -209,10 +212,10 @@ final class EarbudsStore {
 
     private func update(_ newState: LinkState, _ deviceName: String?) {
         state = newState
-        isRemembering = link.isRemembering
-        name = deviceName ?? name
+        defer { isRemembering = link.isRemembering }
+        message = nil
         if newState == .ready {
-            message = nil
+            name = deviceName ?? name
             link.send(Opcode.setAdvNotify, [0])
             link.send(Opcode.getTargetInfo, [0xFF, 0xFF, 0xFF, 0xFF, 0x00])
             requestAdvInfo()

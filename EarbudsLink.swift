@@ -27,7 +27,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     private static let input = CBUUID(string: "AE01")
     private static let output = CBUUID(string: "AE02")
     private static let vendor: [UInt8] = [0xD6, 0x05]
-    private static let remembered = "earbuds"
+    private static let key = "earbuds"
 
     private lazy var central = CBCentralManager(delegate: self, queue: .main)
     private var peripheral: CBPeripheral?
@@ -40,8 +40,17 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
 
     var isRemembering: Bool { rememberedID != nil }
 
-    private var rememberedID: UUID? {
-        UserDefaults.standard.string(forKey: Self.remembered).flatMap(UUID.init)
+    var rememberedName: String? { remembered?["name"] }
+
+    private var rememberedID: UUID? { remembered?["id"].flatMap(UUID.init) }
+
+    private var remembered: [String: String]? {
+        UserDefaults.standard.dictionary(forKey: Self.key) as? [String: String]
+    }
+
+    func remember(_ name: String) {
+        guard phase == .open, let id = peripheral?.identifier else { return }
+        UserDefaults.standard.set(["id": id.uuidString, "name": name], forKey: Self.key)
     }
 
     func connectIfNeeded() {
@@ -67,7 +76,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     }
 
     func forget() {
-        UserDefaults.standard.removeObject(forKey: Self.remembered)
+        UserDefaults.standard.removeObject(forKey: Self.key)
         close(.disconnected)
     }
 
@@ -218,8 +227,6 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
                 return
             }
             phase = .open
-            UserDefaults.standard.set(
-                peripheral?.identifier.uuidString, forKey: Self.remembered)
             onStateChange?(.ready, peripheral?.name)
         case .open:
             guard let packet = Packet.take(from: &buffer) else { return }
