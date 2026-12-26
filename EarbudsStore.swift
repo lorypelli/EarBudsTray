@@ -1,10 +1,6 @@
 import Foundation
 import Observation
 
-#if os(macOS)
-    import ServiceManagement
-#endif
-
 @Observable
 final class EarbudsStore {
     private(set) var state = LinkState.disconnected
@@ -22,9 +18,6 @@ final class EarbudsStore {
     private(set) var ringing: EarTarget?
     private(set) var tone: Tone?
     private(set) var message: String?
-    #if os(macOS)
-        private(set) var launchesAtLogin = SMAppService.mainApp.status == .enabled
-    #endif
     var gains = [Double](repeating: 0, count: 10)
     var bass = 0.0
     var treble = 0.0
@@ -161,21 +154,9 @@ final class EarbudsStore {
         link.send(Opcode.searchDevice, [1, 0, 0, 0, 0, 1])
     }
 
-    #if os(macOS)
-        func setLaunchAtLogin(_ enabled: Bool) {
-            do {
-                try enabled ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-                message = nil
-            } catch {
-                message = "Launch at login failed: \(error.localizedDescription)"
-            }
-            refreshLaunchAtLogin()
-        }
-
-        func refreshLaunchAtLogin() {
-            launchesAtLogin = SMAppService.mainApp.status == .enabled
-        }
-    #endif
+    func report(_ failure: String?) {
+        message = failure
+    }
 
     private func after(_ seconds: Double, perform action: @escaping () -> Void) -> Task<Void, Never>
     {

@@ -34,23 +34,11 @@ struct MenuView: View {
             if let message = store.message {
                 Text(message).font(.caption).foregroundStyle(.red)
             }
-            #if os(macOS)
-                Divider()
-                footer
-            #endif
+            PanelFooter(store: store)
         }
         .padding()
-        #if os(macOS)
-            .frame(width: 360)
-        #else
-            .frame(maxWidth: 500)
-        #endif
-        .onAppear {
-            store.refresh()
-            #if os(macOS)
-                store.refreshLaunchAtLogin()
-            #endif
-        }
+        .panelWidth()
+        .onAppear { store.refresh() }
     }
 
     private var header: some View {
@@ -80,18 +68,4 @@ struct MenuView: View {
             DeviceView(store: store)
         }
     }
-
-    #if os(macOS)
-        private var footer: some View {
-            HStack {
-                Toggle(
-                    "Launch at login",
-                    isOn: Binding(
-                        get: { store.launchesAtLogin }, set: { store.setLaunchAtLogin($0) })
-                )
-                Spacer()
-                Button("Quit") { NSApp.terminate(nil) }
-            }
-        }
-    #endif
 }

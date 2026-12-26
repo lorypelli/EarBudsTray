@@ -1,0 +1,48 @@
+import AVFoundation
+import SwiftUI
+
+@main
+struct EarBudsTrayApp: App {
+    @State private var store = EarbudsStore()
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some Scene {
+        WindowGroup {
+            ScrollView {
+                MenuView(store: store).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                store.refresh()
+            }
+        }
+    }
+}
+
+extension View {
+    func panelWidth() -> some View {
+        frame(maxWidth: 500)
+    }
+}
+
+struct PanelFooter: View {
+    let store: EarbudsStore
+
+    var body: some View {
+        EmptyView()
+    }
+}
+
+extension TonePlayer {
+    func selectOutput(_ engine: AVAudioEngine, address: String?) throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback)
+        try session.setActive(true)
+        guard session.currentRoute.outputs.contains(where: { $0.portType == .bluetoothA2DP })
+        else {
+            throw ToneError.outputNotFound
+        }
+    }
+}
