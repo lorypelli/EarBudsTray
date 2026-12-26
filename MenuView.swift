@@ -1,15 +1,13 @@
 import SwiftUI
 
 struct MenuView: View {
-    private enum Tab: String, CaseIterable, Identifiable {
+    private enum Tab: String, CaseIterable {
         case audio = "Audio"
         case touch = "Touch"
         case clean = "Clean"
         case test = "Test"
         case find = "Find"
         case device = "Device"
-
-        var id: Self { self }
     }
 
     let store: EarbudsStore
@@ -21,7 +19,7 @@ struct MenuView: View {
             if store.isReady {
                 BatteryRow(store: store)
                 Picker("Section", selection: $tab) {
-                    ForEach(Tab.allCases) { tab in
+                    ForEach(Tab.allCases, id: \.self) { tab in
                         Text(tab.rawValue).tag(tab)
                     }
                 }

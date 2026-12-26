@@ -50,12 +50,10 @@ nonisolated enum JieliAuth {
         return keys
     }
 
-    private static func addThenXor(_ left: [UInt8], _ right: [UInt8]) -> [UInt8] {
-        left.indices.map { isMixed($0) ? left[$0] ^ right[$0] : left[$0] &+ right[$0] }
-    }
-
-    private static func xorThenAdd(_ left: [UInt8], _ right: [UInt8]) -> [UInt8] {
-        left.indices.map { isMixed($0) ? left[$0] &+ right[$0] : left[$0] ^ right[$0] }
+    private static func combine(_ left: [UInt8], _ right: [UInt8], xorsMixed: Bool) -> [UInt8] {
+        left.indices.map {
+            isMixed($0) == xorsMixed ? left[$0] ^ right[$0] : left[$0] &+ right[$0]
+        }
     }
 
     private static func diffuse(_ input: [UInt8]) -> [UInt8] {
@@ -70,19 +68,19 @@ nonisolated enum JieliAuth {
         var state = input
         for round in 0..<8 {
             if repeatsInput && round == 2 {
-                state = addThenXor(state, input)
+                state = combine(state, input, xorsMixed: true)
             }
-            state = addThenXor(state, keys[2 * round])
+            state = combine(state, keys[2 * round], xorsMixed: true)
             state = state.indices.map {
                 isMixed($0) ? exponential[Int(state[$0])] : logarithm[Int(state[$0])]
             }
-            state = xorThenAdd(state, keys[2 * round + 1])
+            state = combine(state, keys[2 * round + 1], xorsMixed: false)
             state = (0..<3).reduce(state) { value, _ in
                 let diffused = diffuse(value)
                 return permutation.map { diffused[$0] }
             }
             state = diffuse(state)
         }
-        return addThenXor(state, keys[16])
+        return combine(state, keys[16], xorsMixed: true)
     }
 }

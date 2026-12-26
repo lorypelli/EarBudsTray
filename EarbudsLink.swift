@@ -145,7 +145,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     ) {
         phase = .deviceAnswer
         buffer = []
-        challenge = randomBytes()
+        challenge = (0..<16).map { _ in .random(in: .min ... .max) }
         write([0x00] + challenge)
     }
 
@@ -187,10 +187,6 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     private func write(_ bytes: [UInt8]) {
         guard let writer else { return }
         peripheral?.writeValue(Data(bytes), for: writer, type: .withoutResponse)
-    }
-
-    private func randomBytes() -> [UInt8] {
-        (0..<16).map { _ in UInt8.random(in: .min ... .max) }
     }
 
     private func take(_ count: Int) -> [UInt8]? {

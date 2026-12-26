@@ -14,16 +14,8 @@ nonisolated struct EqualizerPreset: Identifiable, Equatable {
     var gains: [Double]
 
     var name: String {
-        switch id {
-        case 0: "Standard"
-        case 1: "Rock"
-        case 2: "Pop"
-        case 3: "Classical"
-        case 4: "Jazz"
-        case 5: "Country"
-        case 6: "Custom"
-        default: "Preset \(id)"
-        }
+        let names = ["Standard", "Rock", "Pop", "Classical", "Jazz", "Country", "Custom"]
+        return id < names.count ? names[Int(id)] : "Preset \(id)"
     }
 
     static let customID: UInt8 = 6
@@ -36,37 +28,8 @@ nonisolated struct Gesture: Identifiable, Hashable {
     var id: Self { self }
 
     var actionName: String {
-        switch action {
-        case 1: "Single tap"
-        case 2: "Double tap"
-        case 3: "Triple tap"
-        case 4: "Long press"
-        default: "Gesture \(action)"
-        }
-    }
-}
-
-nonisolated enum TouchFunction: UInt8, CaseIterable, Identifiable {
-    case none = 0
-    case voiceAssistant = 2
-    case previousTrack = 3
-    case nextTrack = 4
-    case playPause = 5
-    case volumeUp = 9
-    case volumeDown = 10
-
-    var id: UInt8 { rawValue }
-
-    var name: String {
-        switch self {
-        case .none: "None"
-        case .voiceAssistant: "Assistant"
-        case .previousTrack: "Previous"
-        case .nextTrack: "Next"
-        case .playPause: "Play / Pause"
-        case .volumeUp: "Volume up"
-        case .volumeDown: "Volume down"
-        }
+        let names = ["Single tap", "Double tap", "Triple tap", "Long press"]
+        return 1...names.count ~= Int(action) ? names[Int(action) - 1] : "Gesture \(action)"
     }
 }
 

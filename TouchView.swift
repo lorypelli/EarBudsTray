@@ -1,6 +1,11 @@
 import SwiftUI
 
 struct TouchView: View {
+    private static let functions: KeyValuePairs<UInt8, String> = [
+        0: "None", 2: "Assistant", 3: "Previous", 4: "Next", 5: "Play / Pause", 9: "Volume up",
+        10: "Volume down",
+    ]
+
     let store: EarbudsStore
 
     var body: some View {
@@ -34,8 +39,8 @@ struct TouchView: View {
                 set: { store.setTouchFunction($0, for: gesture) }
             )
         ) {
-            ForEach(TouchFunction.allCases) { function in
-                Text(function.name).tag(function.rawValue)
+            ForEach(Self.functions, id: \.key) { function in
+                Text(function.value).tag(function.key)
             }
         }
         .labelsHidden()
