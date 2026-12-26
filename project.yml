@@ -17,6 +17,8 @@ targets:
         UIBackgroundModes: [bluetooth-central]
     settings:
       "PRODUCT_BUNDLE_IDENTIFIER[config=Debug]": dev.lorypelli.EarBudsTray.debug
+      "PRODUCT_NAME[config=Debug]": EarBudsTray Debug
+      "ASSETCATALOG_COMPILER_APPICON_NAME[config=Debug]": AppIconDebug
       SWIFT_VERSION: "6.0"
       SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
       "CODE_SIGN_IDENTITY[config=Debug][sdk=macosx*]": EarBudsTray Debug
