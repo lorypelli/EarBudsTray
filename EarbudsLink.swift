@@ -1,4 +1,5 @@
 import CoreBluetooth
+import CryptoKit
 import Foundation
 
 enum LinkState: Equatable {
@@ -11,8 +12,8 @@ enum LinkState: Equatable {
 final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     CBPeripheralDelegate
 {
-    var onStateChange: (LinkState, String?) -> Void = { _, _ in }
-    var onPacket: (Packet) -> Void = { _ in }
+    var onStateChange: ((LinkState, String?) -> Void)?
+    var onPacket: ((Packet) -> Void)?
 
     private enum Phase {
         case deviceAnswer
@@ -105,7 +106,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
 
     func centralManager(_ central: CBCentralManager, didConnect connected: CBPeripheral) {
         startedAt = Date()
-        onStateChange(.connecting, connected.name)
+        onStateChange?(.connecting, connected.name)
         connected.discoverServices([Self.service])
     }
 
@@ -145,7 +146,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     ) {
         phase = .deviceAnswer
         buffer = []
-        challenge = (0..<16).map { _ in .random(in: .min ... .max) }
+        challenge = SymmetricKey(size: .bits128).withUnsafeBytes { [UInt8]($0) }
         write([0x00] + challenge)
     }
 
@@ -181,7 +182,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         if let closing, central.state == .poweredOn {
             central.cancelPeripheralConnection(closing)
         }
-        onStateChange(state, nil)
+        onStateChange?(state, nil)
     }
 
     private func write(_ bytes: [UInt8]) {
@@ -219,10 +220,10 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
             phase = .open
             UserDefaults.standard.set(
                 peripheral?.identifier.uuidString, forKey: Self.remembered)
-            onStateChange(.ready, peripheral?.name)
+            onStateChange?(.ready, peripheral?.name)
         case .open:
             guard let packet = Packet.take(from: &buffer) else { return }
-            onPacket(packet)
+            onPacket?(packet)
         }
         process()
     }

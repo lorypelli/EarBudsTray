@@ -20,7 +20,7 @@ nonisolated enum JieliAuth {
     }
 
     private static func power(_ exponent: Int) -> Int {
-        (0..<exponent).reduce(1) { value, _ in value * 45 % 257 }
+        repeatElement(45, count: exponent).reduce(1) { $0 * $1 % 257 }
     }
 
     private static func isMixed(_ index: Int) -> Bool {
@@ -75,9 +75,9 @@ nonisolated enum JieliAuth {
                 isMixed($0) ? exponential[Int(state[$0])] : logarithm[Int(state[$0])]
             }
             state = combine(state, keys[2 * round + 1], xorsMixed: false)
-            state = (0..<3).reduce(state) { value, _ in
+            state = repeatElement(permutation, count: 3).reduce(state) { value, order in
                 let diffused = diffuse(value)
-                return permutation.map { diffused[$0] }
+                return order.map { diffused[$0] }
             }
             state = diffuse(state)
         }

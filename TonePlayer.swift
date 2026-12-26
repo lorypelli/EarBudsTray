@@ -59,7 +59,7 @@ final class TonePlayer {
     private func makeBuffer(_ tone: Tone) -> AVAudioPCMBuffer {
         switch tone {
         case .cleaning:
-            makeBuffer(channels: 1, seconds: 1) { _, time in sin(2 * .pi * 165 * time) }
+            makeBuffer(channels: 1, seconds: 1) { sin(2 * .pi * 165 * $1) }
         case .sides:
             makeBuffer(channels: 2, seconds: 2.4) { channel, time in
                 let starts = channel == 0 ? [0] : [1.2, 1.6]
@@ -67,11 +67,11 @@ final class TonePlayer {
                 return Self.listeningLevel * volume * sin(2 * .pi * 880 * time)
             }
         case .sweep:
-            makeBuffer(channels: 1, seconds: tone.seconds) { _, time in
+            makeBuffer(channels: 1, seconds: tone.seconds) {
                 let ratio = 20000.0 / 20
                 let phase =
-                    2 * .pi * 20 * tone.seconds / log(ratio) * (pow(ratio, time / tone.seconds) - 1)
-                return Self.listeningLevel * envelope(time, length: tone.seconds) * sin(phase)
+                    2 * .pi * 20 * tone.seconds / log(ratio) * (pow(ratio, $1 / tone.seconds) - 1)
+                return Self.listeningLevel * envelope($1, length: tone.seconds) * sin(phase)
             }
         }
     }
