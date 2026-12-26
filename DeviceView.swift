@@ -1,0 +1,49 @@
+import SwiftUI
+
+struct DeviceView: View {
+    private static let maximumNameLength = 20
+
+    let store: EarbudsStore
+    @State private var name = ""
+    @State private var pending: PowerAction?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                TextField("New name", text: $name)
+                Button("Rename") {
+                    store.rename(trimmedName)
+                    name = ""
+                }
+                .disabled(trimmedName.isEmpty || trimmedName.utf8.count > Self.maximumNameLength)
+            }
+            Text(
+                "Up to \(Self.maximumNameLength) bytes (accented letters and emoji use more). The Mac may show the old name until you reconnect."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            Divider()
+            HStack {
+                Button("Restart") { pending = .restart }
+                Button("Power off") { pending = .powerOff }
+            }
+            if let action = pending {
+                Confirmation(
+                    message: action == .restart
+                        ? "The earbuds will disconnect and restart."
+                        : "You may need the case to turn the earbuds on again.",
+                    action: action == .restart ? "Restart" : "Power off"
+                ) {
+                    store.reboot(action)
+                    pending = nil
+                } cancel: {
+                    pending = nil
+                }
+            }
+        }
+    }
+
+    private var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}

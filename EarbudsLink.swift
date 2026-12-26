@@ -72,16 +72,14 @@ final class EarbudsLink: NSObject, @preconcurrency IOBluetoothRFCOMMChannelDeleg
         let devices = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
         return devices.filter { $0.isConnected() }.compactMap { device in
             let records = serviceRecords(device)
-            guard records.contains(where: { $0.getServiceName()?.hasPrefix("JL_") == true }) else {
-                return nil
-            }
             let serialPort: IOBluetoothSDPUUID = IOBluetoothSDPUUID(uuid16: 0x1101)
-            guard let record = records.first(where: { $0.hasService(from: [serialPort]) })
+            var channelID = BluetoothRFCOMMChannelID()
+            guard records.contains(where: { $0.getServiceName()?.hasPrefix("JL_") == true }),
+                let record = records.first(where: { $0.hasService(from: [serialPort]) }),
+                record.getRFCOMMChannelID(&channelID) == kIOReturnSuccess
             else {
                 return nil
             }
-            var channelID = BluetoothRFCOMMChannelID()
-            guard record.getRFCOMMChannelID(&channelID) == kIOReturnSuccess else { return nil }
             return (device, channelID)
         }.first
     }

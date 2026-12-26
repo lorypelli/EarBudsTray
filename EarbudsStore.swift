@@ -100,12 +100,8 @@ final class EarbudsStore {
         sendSetting(Attribute(type: 1, data: Array(newName.utf8)))
     }
 
-    func restart() {
-        link.send(Opcode.reboot, [0])
-    }
-
-    func powerOff() {
-        link.send(Opcode.reboot, [1])
+    func reboot(_ action: PowerAction) {
+        link.send(Opcode.reboot, [action.rawValue])
     }
 
     func setGameMode(_ enabled: Bool) {
@@ -127,12 +123,7 @@ final class EarbudsStore {
             return
         }
         tone = newTone
-        toneTimer = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(newTone.seconds))
-            if !Task.isCancelled {
-                self?.stopTone()
-            }
-        }
+        toneTimer = after(newTone.seconds) { [weak self] in self?.stopTone() }
     }
 
     func stopTone() {
@@ -145,12 +136,7 @@ final class EarbudsStore {
         ringing = target
         link.send(Opcode.searchDevice, [1, 1, 0, 30, target.rawValue, 1])
         ringingTimer?.cancel()
-        ringingTimer = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(30))
-            if !Task.isCancelled {
-                self?.ringing = nil
-            }
-        }
+        ringingTimer = after(30) { [weak self] in self?.ringing = nil }
     }
 
     func stopRinging() {
@@ -171,6 +157,16 @@ final class EarbudsStore {
 
     func refreshLaunchAtLogin() {
         launchesAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    private func after(_ seconds: Double, perform action: @escaping () -> Void) -> Task<Void, Never>
+    {
+        Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            if !Task.isCancelled {
+                action()
+            }
+        }
     }
 
     private func equalizer(_ id: UInt8, _ values: [Double]) -> Attribute {

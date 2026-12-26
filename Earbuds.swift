@@ -70,6 +70,11 @@ nonisolated enum TouchFunction: UInt8, CaseIterable, Identifiable {
     }
 }
 
+nonisolated enum PowerAction: UInt8 {
+    case restart = 0
+    case powerOff = 1
+}
+
 nonisolated enum EarTarget: UInt8 {
     case both = 0
     case left = 1
