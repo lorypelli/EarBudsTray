@@ -27,7 +27,11 @@ struct RestoreDefaultsButton: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Button("Restore defaults") { isPending = true }
+            Button {
+                isPending = true
+            } label: {
+                Text("Restore defaults").frame(maxWidth: .infinity)
+            }
             if isPending {
                 Confirmation(message: message, action: "Restore") {
                     restore()
