@@ -1,0 +1,54 @@
+# EarBudsTray
+
+A macOS menu bar app, also for iPhone and iPad, that shows the battery of J53 Bluetooth earbuds and changes their settings.
+
+## Features
+
+- **Battery:** left, right and case, with charging state, also in the macOS menu bar.
+- **Audio:** presets, equalizer, bass, treble and game mode.
+- **Touch:** the action of each gesture, per side. On the J53 used for testing, triple tap and long press did not seem to respond.
+- **Clean:** a 30-second low tone that clears the speaker mesh.
+- **Test:** a left/right check and a sweep from 20 Hz to 20 kHz.
+- **Find:** makes one or both earbuds play a loud sound.
+- **Device:** rename, restart, power off or change earbuds.
+- **Launch at login** (macOS only).
+
+## Requirements
+
+- macOS 14 or later, or iOS / iPadOS 17 or later
+- Xcode 27 and [Homebrew](https://brew.sh) to build
+- J53 earbuds (Jieli chip). Other Jieli earbuds might work, but none has been tried.
+
+## Build
+
+The Xcode project is not in the repository: `make` installs [XcodeGen](https://github.com/yonaskolb/XcodeGen) from the `Brewfile` and generates it from `project.yml`.
+
+```sh
+make
+open EarBudsTray.xcodeproj
+```
+
+Then press Run in Xcode, or build from the terminal:
+
+```sh
+xcodebuild -scheme EarBudsTray -configuration Release -destination 'generic/platform=macOS' -derivedDataPath build build
+cp -R build/Build/Products/Release/EarBudsTray.app /Applications
+```
+
+On the first launch, allow Bluetooth access. Clean and Test play audio, so the earbuds must also be connected in the system Bluetooth settings.
+
+For iPhone and iPad, pick your device in Xcode and set your team under Signing & Capabilities; generating the project again resets it. These versions build but have not been tested on a device.
+
+## Development
+
+`make` also formats and lints the Swift files with `swift-format`. Run `make generate` after adding or removing a Swift file.
+
+The app talks to the earbuds over Bluetooth LE using Jieli's RCSP protocol.
+
+## Credits
+
+The authentication is adapted from [OpenRCSP-SDK](https://github.com/JonyBepary/OpenRCSP-SDK) by JonyBepary.
+
+## License
+
+[MIT](LICENSE.md)
