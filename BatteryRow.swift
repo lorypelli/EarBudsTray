@@ -23,10 +23,14 @@ struct BatteryTile: View {
             Text(title).font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 2) {
                 if battery?.isCharging == true {
-                    Image(systemName: "bolt.fill").foregroundStyle(.yellow)
+                    Image(systemName: "bolt.fill")
+                }
+                if battery?.isStale == true {
+                    Image(systemName: "clock")
                 }
                 Text(battery.map { "\($0.level.formatted())%" } ?? "—").monospacedDigit()
             }
+            .foregroundStyle(battery?.isStale == true ? .secondary : .primary)
             .font(.headline)
             .frame(height: 18)
             ProgressView(value: battery?.level ?? 0, total: 100)
@@ -34,7 +38,7 @@ struct BatteryTile: View {
                 .frame(maxWidth: 90)
                 .opacity(battery == nil ? 0 : 1)
                 .overlay {
-                    if battery == nil {
+                    if battery?.isStale != false {
                         Capsule()
                             .strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1, dash: [3]))
                             .frame(maxWidth: 90, maxHeight: 8)
@@ -47,11 +51,17 @@ struct BatteryTile: View {
 
     private var status: String {
         guard let battery else { return "Not detected" }
+        if battery.isStale {
+            return "Last known"
+        }
         return battery.isCharging ? "Charging" : " "
     }
 
     private var color: Color {
-        switch battery?.level ?? 0 {
+        if battery?.isStale == true {
+            return .gray
+        }
+        return switch battery?.level ?? 0 {
         case ...10: .red
         case ...20: .orange
         case ...50: .yellow

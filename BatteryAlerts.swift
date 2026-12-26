@@ -16,7 +16,7 @@ final class BatteryAlerts: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func check(_ part: String, _ battery: Battery?) {
-        guard let battery else { return }
+        guard let battery, !battery.isStale else { return }
         if battery.isCharging || battery.level > Self.rearmLevel {
             notified[part] = nil
             return

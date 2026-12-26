@@ -46,7 +46,7 @@ final class EarbudsStore {
             while let self {
                 link.connectIfNeeded()
                 ticks += 1
-                if ticks % 10 == 0 {
+                if ticks % 5 == 0 {
                     requestBattery()
                 }
                 try? await Task.sleep(for: .seconds(3))
@@ -77,6 +77,9 @@ final class EarbudsStore {
     func forgetEarbuds() {
         link.forget()
         isRemembering = false
+        left = nil
+        right = nil
+        charger = nil
     }
 
     func selectPreset(_ id: UInt8) {
@@ -216,9 +219,9 @@ final class EarbudsStore {
             requestSysInfo()
             return
         }
-        left = nil
-        right = nil
-        charger = nil
+        left = left?.stale
+        right = right?.stale
+        charger = charger?.stale
         ringing = nil
         isInCall = false
         stopTone()
@@ -263,9 +266,9 @@ final class EarbudsStore {
 
     private func applyBattery(_ bytes: [UInt8]) {
         guard bytes.count >= 3 else { return }
-        left = Battery(bytes[0])
-        right = Battery(bytes[1])
-        charger = Battery(bytes[2])
+        left = Battery(bytes[0]) ?? left?.stale
+        right = Battery(bytes[1]) ?? right?.stale
+        charger = Battery(bytes[2]) ?? charger?.stale
         alerts.check("Left earbud", left)
         alerts.check("Right earbud", right)
         alerts.check("Case", charger)

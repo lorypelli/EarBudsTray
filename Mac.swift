@@ -68,6 +68,7 @@ struct MenuStatus: View {
                 .monospacedDigit()
         }
         .frame(width: 22)
+        .opacity(battery?.isStale == true ? 0.4 : 1)
     }
 }
 

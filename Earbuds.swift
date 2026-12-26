@@ -1,6 +1,14 @@
 nonisolated struct Battery: Equatable {
     let level: Double
-    let isCharging: Bool
+    private(set) var isCharging: Bool
+    private(set) var isStale = false
+
+    var stale: Battery {
+        var copy = self
+        copy.isCharging = false
+        copy.isStale = true
+        return copy
+    }
 
     init?(_ byte: UInt8) {
         level = Double(byte & 0x7F)
