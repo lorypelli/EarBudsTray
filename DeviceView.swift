@@ -11,6 +11,7 @@ struct DeviceView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 TextField("New name", text: $name)
+                    .textFieldStyle(.roundedBorder)
                 Button("Rename") {
                     store.rename(trimmedName)
                     name = ""
@@ -18,7 +19,7 @@ struct DeviceView: View {
                 .disabled(trimmedName.isEmpty || trimmedName.utf8.count > Self.maximumNameLength)
             }
             Text(
-                "Up to \(Self.maximumNameLength) bytes (accented letters and emoji use more). The Mac may show the old name until you reconnect."
+                "Up to \(Self.maximumNameLength) bytes (accented letters and emoji use more). The system may show the old name until you reconnect."
             )
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -40,6 +41,8 @@ struct DeviceView: View {
                     pending = nil
                 }
             }
+            Divider()
+            ForgetButton(store: store)
         }
     }
 

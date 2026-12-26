@@ -1,5 +1,5 @@
+import CoreBluetooth
 import Foundation
-import IOBluetooth
 
 enum LinkState: Equatable {
     case disconnected
@@ -8,11 +8,11 @@ enum LinkState: Equatable {
     case failed(String)
 }
 
-final class EarbudsLink: NSObject, @preconcurrency IOBluetoothRFCOMMChannelDelegate {
+final class EarbudsLink: NSObject, CBCentralManagerDelegate,
+    CBPeripheralDelegate
+{
     var onStateChange: (LinkState, String?) -> Void = { _, _ in }
     var onPacket: (Packet) -> Void = { _ in }
-    private(set) var bluetoothVersion: String?
-    private(set) var address: String?
 
     private enum Phase {
         case deviceAnswer
@@ -22,37 +22,52 @@ final class EarbudsLink: NSObject, @preconcurrency IOBluetoothRFCOMMChannelDeleg
     }
 
     private static let pass: [UInt8] = [0x02] + Array("pass".utf8)
+    private static let service = CBUUID(string: "AE00")
+    private static let input = CBUUID(string: "AE01")
+    private static let output = CBUUID(string: "AE02")
+    private static let vendor: [UInt8] = [0xD6, 0x05]
+    private static let remembered = "earbuds"
 
-    private var channel: IOBluetoothRFCOMMChannel?
+    private lazy var central = CBCentralManager(delegate: self, queue: .main)
+    private var peripheral: CBPeripheral?
+    private var writer: CBCharacteristic?
     private var phase = Phase.deviceAnswer
     private var buffer: [UInt8] = []
     private var challenge: [UInt8] = []
     private var sequence: UInt8 = 0
     private var startedAt = Date.distantPast
 
+    var isRemembering: Bool { rememberedID != nil }
+
+    private var rememberedID: UUID? {
+        UserDefaults.standard.string(forKey: Self.remembered).flatMap(UUID.init)
+    }
+
     func connectIfNeeded() {
-        if channel != nil {
-            if phase != .open && Date().timeIntervalSince(startedAt) > 8 {
+        if let peripheral {
+            let isWaiting = rememberedID != nil && peripheral.state != .connected
+            if !isWaiting && phase != .open && Date().timeIntervalSince(startedAt) > 8 {
                 close(.failed("The earbuds are not responding"))
             }
             return
         }
-        guard let (device, channelID) = findDevice() else {
-            onStateChange(.disconnected, nil)
-            return
+        guard central.state == .poweredOn else { return }
+        let known =
+            if let id = rememberedID {
+                central.retrievePeripherals(withIdentifiers: [id])
+            } else {
+                central.retrieveConnectedPeripherals(withServices: [Self.service])
+            }
+        if let first = known.first {
+            connect(first)
+        } else {
+            scan()
         }
-        startedAt = Date()
-        bluetoothVersion = readBluetoothVersion(device)
-        address = device.addressString
-        onStateChange(.connecting, device.name)
-        var opened: IOBluetoothRFCOMMChannel?
-        let status = device.openRFCOMMChannelAsync(
-            &opened, withChannelID: channelID, delegate: self)
-        guard status == kIOReturnSuccess else {
-            onStateChange(.failed("Connection failed"), device.name)
-            return
-        }
-        channel = opened
+    }
+
+    func forget() {
+        UserDefaults.standard.removeObject(forKey: Self.remembered)
+        close(.disconnected)
     }
 
     @discardableResult
@@ -68,79 +83,114 @@ final class EarbudsLink: NSObject, @preconcurrency IOBluetoothRFCOMMChannelDeleg
         write(Packet.encode(flags: 0x00, opcode: packet.opcode, body: [0x00, packet.sequence]))
     }
 
-    private func findDevice() -> (IOBluetoothDevice, BluetoothRFCOMMChannelID)? {
-        let devices = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
-        return devices.filter { $0.isConnected() }.compactMap { device in
-            let records = serviceRecords(device)
-            let serialPort: IOBluetoothSDPUUID = IOBluetoothSDPUUID(uuid16: 0x1101)
-            var channelID = BluetoothRFCOMMChannelID()
-            guard records.contains(where: { $0.getServiceName()?.hasPrefix("JL_") == true }),
-                let record = records.first(where: { $0.hasService(from: [serialPort]) }),
-                record.getRFCOMMChannelID(&channelID) == kIOReturnSuccess
-            else {
-                return nil
-            }
-            return (device, channelID)
-        }.first
-    }
-
-    private func serviceRecords(_ device: IOBluetoothDevice) -> [IOBluetoothSDPServiceRecord] {
-        device.services as? [IOBluetoothSDPServiceRecord] ?? []
-    }
-
-    private func readBluetoothVersion(_ device: IOBluetoothDevice) -> String? {
-        let identification: IOBluetoothSDPUUID = IOBluetoothSDPUUID(uuid16: 0x1200)
-        let record = serviceRecords(device).first { $0.hasService(from: [identification]) }
-        guard let version = record?.getAttributeDataElement(0x0203)?.getNumberValue()?.intValue
-        else { return nil }
-        return "\(version >> 8).\(version >> 4 & 0xF).\(version & 0xF)"
-    }
-
-    private func close(_ state: LinkState) {
-        let closing = channel
-        channel = nil
-        phase = .deviceAnswer
-        closing?.setDelegate(nil)
-        closing?.close()
-        onStateChange(state, nil)
-    }
-
-    private func write(_ bytes: [UInt8]) {
-        var copy = bytes
-        let status = channel?.writeSync(&copy, length: UInt16(copy.count))
-        if status != nil && status != kIOReturnSuccess {
-            close(.failed("Send failed"))
+    func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        switch central.state {
+        case .poweredOn: connectIfNeeded()
+        case .poweredOff: close(.failed("Bluetooth is off"))
+        case .unauthorized: close(.failed("Bluetooth access is not allowed"))
+        default: close(.disconnected)
         }
     }
 
-    private func randomBytes() -> [UInt8] {
-        (0..<16).map { _ in UInt8.random(in: .min ... .max) }
-    }
-
-    func rfcommChannelOpenComplete(
-        _ rfcommChannel: IOBluetoothRFCOMMChannel!, status error: IOReturn
+    func centralManager(
+        _ central: CBCentralManager, didDiscover found: CBPeripheral,
+        advertisementData: [String: Any], rssi: NSNumber
     ) {
-        guard error == kIOReturnSuccess else {
-            close(.failed("Connection failed"))
-            return
+        let data = advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data ?? Data()
+        let isWanted = (rememberedID ?? found.identifier) == found.identifier
+        if peripheral == nil && isWanted && data.starts(with: Self.vendor) {
+            connect(found)
         }
-        channel = rfcommChannel
+    }
+
+    func centralManager(_ central: CBCentralManager, didConnect connected: CBPeripheral) {
+        startedAt = Date()
+        onStateChange(.connecting, connected.name)
+        connected.discoverServices([Self.service])
+    }
+
+    func centralManager(
+        _ central: CBCentralManager, didFailToConnect failed: CBPeripheral, error: Error?
+    ) {
+        close(.failed("Connection failed"))
+    }
+
+    func centralManager(
+        _ central: CBCentralManager, didDisconnectPeripheral lost: CBPeripheral, error: Error?
+    ) {
+        if lost == peripheral {
+            close(.disconnected)
+            connectIfNeeded()
+        }
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+        for service in peripheral.services ?? [] {
+            peripheral.discoverCharacteristics([Self.input, Self.output], for: service)
+        }
+    }
+
+    func peripheral(
+        _ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?
+    ) {
+        writer = service.characteristics?.first { $0.uuid == Self.input }
+        if let notifier = service.characteristics?.first(where: { $0.uuid == Self.output }) {
+            peripheral.setNotifyValue(true, for: notifier)
+        }
+    }
+
+    func peripheral(
+        _ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic,
+        error: Error?
+    ) {
         phase = .deviceAnswer
         buffer = []
         challenge = randomBytes()
         write([0x00] + challenge)
     }
 
-    func rfcommChannelClosed(_ rfcommChannel: IOBluetoothRFCOMMChannel!) {
-        close(.disconnected)
+    func peripheral(
+        _ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic,
+        error: Error?
+    ) {
+        buffer += characteristic.value ?? Data()
+        process()
     }
 
-    func rfcommChannelData(
-        _ rfcommChannel: IOBluetoothRFCOMMChannel!, data dataPointer: UnsafeMutableRawPointer!,
-        length dataLength: Int
-    ) {
-        buffer += UnsafeRawBufferPointer(start: dataPointer, count: dataLength)
-        process()
+    private func scan() {
+        central.scanForPeripherals(withServices: nil)
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            central.stopScan()
+        }
+    }
+
+    private func connect(_ found: CBPeripheral) {
+        central.stopScan()
+        peripheral = found
+        found.delegate = self
+        startedAt = Date()
+        central.connect(found)
+    }
+
+    private func close(_ state: LinkState) {
+        let closing = peripheral
+        peripheral = nil
+        writer = nil
+        phase = .deviceAnswer
+        if let closing, central.state == .poweredOn {
+            central.cancelPeripheralConnection(closing)
+        }
+        onStateChange(state, nil)
+    }
+
+    private func write(_ bytes: [UInt8]) {
+        guard let writer else { return }
+        peripheral?.writeValue(Data(bytes), for: writer, type: .withoutResponse)
+    }
+
+    private func randomBytes() -> [UInt8] {
+        (0..<16).map { _ in UInt8.random(in: .min ... .max) }
     }
 
     private func take(_ count: Int) -> [UInt8]? {
@@ -171,7 +221,9 @@ final class EarbudsLink: NSObject, @preconcurrency IOBluetoothRFCOMMChannelDeleg
                 return
             }
             phase = .open
-            onStateChange(.ready, channel?.getDevice()?.name)
+            UserDefaults.standard.set(
+                peripheral?.identifier.uuidString, forKey: Self.remembered)
+            onStateChange(.ready, peripheral?.name)
         case .open:
             guard let packet = Packet.take(from: &buffer) else { return }
             onPacket(packet)

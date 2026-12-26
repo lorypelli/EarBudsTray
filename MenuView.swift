@@ -28,40 +28,38 @@ struct MenuView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 section
+            } else if store.isRemembering {
+                ForgetButton(store: store)
             }
             if let message = store.message {
                 Text(message).font(.caption).foregroundStyle(.red)
             }
-            Divider()
-            footer
+            #if os(macOS)
+                Divider()
+                footer
+            #endif
         }
         .padding()
-        .frame(width: 360)
+        #if os(macOS)
+            .frame(width: 360)
+        #else
+            .frame(maxWidth: 500)
+        #endif
         .onAppear {
-            store.refreshCallStatus()
-            store.refreshLaunchAtLogin()
+            store.refresh()
+            #if os(macOS)
+                store.refreshLaunchAtLogin()
+            #endif
         }
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(store.name).font(.headline)
-                Text(store.isInCall ? "\(store.statusText) · In a call" : store.statusText).font(
-                    .caption
-                ).foregroundStyle(.secondary)
-            }
-            Spacer()
-            if store.isReady {
-                VStack(alignment: .trailing, spacing: 2) {
-                    if let version = store.firmwareVersion {
-                        Text("Firmware \(version)")
-                    }
-                    if let version = store.bluetoothVersion {
-                        Text("Mac: \(version)")
-                    }
-                }.font(.caption).foregroundStyle(.secondary)
-            }
+        VStack(alignment: .leading, spacing: 2) {
+            Text(store.name).font(.headline)
+            Text(store.isInCall ? "\(store.statusText) · In a call" : store.statusText).font(
+                .caption
+            )
+            .foregroundStyle(.secondary)
         }
     }
 
@@ -83,15 +81,17 @@ struct MenuView: View {
         }
     }
 
-    private var footer: some View {
-        HStack {
-            Toggle(
-                "Launch at login",
-                isOn: Binding(
-                    get: { store.launchesAtLogin }, set: { store.setLaunchAtLogin($0) })
-            )
-            Spacer()
-            Button("Quit") { NSApp.terminate(nil) }
+    #if os(macOS)
+        private var footer: some View {
+            HStack {
+                Toggle(
+                    "Launch at login",
+                    isOn: Binding(
+                        get: { store.launchesAtLogin }, set: { store.setLaunchAtLogin($0) })
+                )
+                Spacer()
+                Button("Quit") { NSApp.terminate(nil) }
+            }
         }
-    }
+    #endif
 }

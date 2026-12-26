@@ -20,9 +20,10 @@ struct TouchView: View {
                 }
             }
         }
-        RestoreDefaultsButton(
+        ConfirmedButton(
+            title: "Restore defaults", action: "Restore",
             message: "All gestures go back to their defaults.",
-            restore: store.restoreTouchDefaults)
+            perform: store.restoreTouchDefaults)
     }
 
     private func picker(_ gesture: Gesture) -> some View {

@@ -7,6 +7,7 @@ nonisolated enum Opcode {
     static let setAdvInfo: UInt8 = 0xC0
     static let getAdvInfo: UInt8 = 0xC1
     static let notifyAdvInfo: UInt8 = 0xC2
+    static let setAdvNotify: UInt8 = 0xC3
     static let requestAdvOperation: UInt8 = 0xC4
     static let reboot: UInt8 = 0xE7
 }

@@ -20,9 +20,11 @@ struct Confirmation: View {
     }
 }
 
-struct RestoreDefaultsButton: View {
+struct ConfirmedButton: View {
+    let title: String
+    let action: String
     let message: String
-    let restore: () -> Void
+    let perform: () -> Void
     @State private var isPending = false
 
     var body: some View {
@@ -30,16 +32,27 @@ struct RestoreDefaultsButton: View {
             Button {
                 isPending = true
             } label: {
-                Text("Restore defaults").frame(maxWidth: .infinity)
+                Text(title).frame(maxWidth: .infinity)
             }
             if isPending {
-                Confirmation(message: message, action: "Restore") {
-                    restore()
+                Confirmation(message: message, action: action) {
+                    perform()
                     isPending = false
                 } cancel: {
                     isPending = false
                 }
             }
         }
+    }
+}
+
+struct ForgetButton: View {
+    let store: EarbudsStore
+
+    var body: some View {
+        ConfirmedButton(
+            title: "Change earbuds", action: "Change",
+            message: "The app will connect to the first earbuds it finds.",
+            perform: store.forgetEarbuds)
     }
 }

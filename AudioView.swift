@@ -40,9 +40,10 @@ struct AudioView: View {
             .labelsHidden()
             .toggleStyle(.switch)
         }
-        RestoreDefaultsButton(
+        ConfirmedButton(
+            title: "Restore defaults", action: "Restore",
             message: "Preset, bass, treble and game mode go back to their defaults.",
-            restore: store.restoreAudioDefaults)
+            perform: store.restoreAudioDefaults)
     }
 
     private func row(

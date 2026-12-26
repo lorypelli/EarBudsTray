@@ -1,13 +1,14 @@
 import Foundation
 import Observation
-import ServiceManagement
+
+#if os(macOS)
+    import ServiceManagement
+#endif
 
 @Observable
 final class EarbudsStore {
     private(set) var state = LinkState.disconnected
     private(set) var name = "Earbuds"
-    private(set) var firmwareVersion: String?
-    private(set) var bluetoothVersion: String?
     private(set) var left: Battery?
     private(set) var right: Battery?
     private(set) var charger: Battery?
@@ -16,11 +17,14 @@ final class EarbudsStore {
     private(set) var presetID: UInt8 = 0
     private(set) var isGameMode = false
     private(set) var isInCall = false
+    private(set) var isRemembering = false
     private(set) var touchFunctions: [Gesture: UInt8] = [:]
     private(set) var ringing: EarTarget?
     private(set) var tone: Tone?
     private(set) var message: String?
-    private(set) var launchesAtLogin = SMAppService.mainApp.status == .enabled
+    #if os(macOS)
+        private(set) var launchesAtLogin = SMAppService.mainApp.status == .enabled
+    #endif
     var gains = [Double](repeating: 0, count: 10)
     var bass = 0.0
     var treble = 0.0
@@ -37,14 +41,21 @@ final class EarbudsStore {
     @ObservationIgnored private var toneTimer: Task<Void, Never>?
     @ObservationIgnored private var ringingTimer: Task<Void, Never>?
     @ObservationIgnored private var advRequest: UInt8?
+    @ObservationIgnored private var address: String?
 
     init() {
         link.onStateChange = { [weak self] state, name in self?.update(state, name) }
         link.onPacket = { [weak self] packet in self?.handle(packet) }
+        isRemembering = link.isRemembering
         Task { [weak self] in
+            var ticks = 0
             while let self {
                 link.connectIfNeeded()
-                try? await Task.sleep(for: .seconds(4))
+                ticks += 1
+                if ticks % 10 == 0 {
+                    requestBattery()
+                }
+                try? await Task.sleep(for: .seconds(3))
             }
         }
     }
@@ -64,8 +75,14 @@ final class EarbudsStore {
         touchFunctions.keys.filter { $0.side == 1 }.sorted { $0.action < $1.action }
     }
 
-    func refreshCallStatus() {
+    func refresh() {
         link.send(Opcode.getSysInfo, [0xFF, 0x00, 0x00, 0x80, 0x00])
+        requestBattery()
+    }
+
+    func forgetEarbuds() {
+        link.forget()
+        isRemembering = false
     }
 
     func selectPreset(_ id: UInt8) {
@@ -114,7 +131,6 @@ final class EarbudsStore {
 
     func play(_ newTone: Tone) {
         stopTone()
-        guard let address = link.address else { return }
         do {
             try tonePlayer.play(newTone, on: address)
             message = nil
@@ -145,19 +161,21 @@ final class EarbudsStore {
         link.send(Opcode.searchDevice, [1, 0, 0, 0, 0, 1])
     }
 
-    func setLaunchAtLogin(_ enabled: Bool) {
-        do {
-            try enabled ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-            message = nil
-        } catch {
-            message = "Launch at login failed: \(error.localizedDescription)"
+    #if os(macOS)
+        func setLaunchAtLogin(_ enabled: Bool) {
+            do {
+                try enabled ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+                message = nil
+            } catch {
+                message = "Launch at login failed: \(error.localizedDescription)"
+            }
+            refreshLaunchAtLogin()
         }
-        refreshLaunchAtLogin()
-    }
 
-    func refreshLaunchAtLogin() {
-        launchesAtLogin = SMAppService.mainApp.status == .enabled
-    }
+        func refreshLaunchAtLogin() {
+            launchesAtLogin = SMAppService.mainApp.status == .enabled
+        }
+    #endif
 
     private func after(_ seconds: Double, perform action: @escaping () -> Void) -> Task<Void, Never>
     {
@@ -192,6 +210,10 @@ final class EarbudsStore {
         applyAdv(attribute)
     }
 
+    private func requestBattery() {
+        link.send(Opcode.getAdvInfo, [0x00, 0x00, 0x00, 0x01])
+    }
+
     private func requestAdvInfo() {
         advRequest = link.send(Opcode.getAdvInfo, [0xFF, 0xFF, 0xFF, 0xFF])
     }
@@ -202,16 +224,16 @@ final class EarbudsStore {
 
     private func update(_ newState: LinkState, _ deviceName: String?) {
         state = newState
+        isRemembering = link.isRemembering
         name = deviceName ?? name
-        bluetoothVersion = link.bluetoothVersion
         if newState == .ready {
             message = nil
+            link.send(Opcode.setAdvNotify, [0])
             link.send(Opcode.getTargetInfo, [0xFF, 0xFF, 0xFF, 0xFF, 0x00])
             requestAdvInfo()
             requestSysInfo()
             return
         }
-        firmwareVersion = nil
         left = nil
         right = nil
         charger = nil
@@ -235,11 +257,12 @@ final class EarbudsStore {
         }
         switch packet.opcode {
         case Opcode.getTargetInfo:
-            Attribute.parse(packet.payload).filter { $0.type == 5 }.forEach(applyFirmware)
+            Attribute.parse(packet.payload).filter { $0.type == 2 }.forEach(applyAddress)
         case Opcode.notifyAdvInfo where packet.payload.count >= 17:
             applyBattery(Array(packet.payload[14..<17]))
-        case Opcode.getAdvInfo where packet.sequence == advRequest:
-            Attribute.parse(packet.payload).forEach(applyAdv)
+        case Opcode.getAdvInfo:
+            let isLatest = packet.sequence == advRequest
+            Attribute.parse(packet.payload).filter { isLatest || $0.type == 0 }.forEach(applyAdv)
         case Opcode.getSysInfo, Opcode.updateSysInfo:
             Attribute.parse(Array(packet.payload.dropFirst())).forEach(applySys)
         case Opcode.requestAdvOperation:
@@ -252,10 +275,8 @@ final class EarbudsStore {
         }
     }
 
-    private func applyFirmware(_ attribute: Attribute) {
-        guard attribute.data.count == 2 else { return }
-        let version = number(attribute.data[...])
-        firmwareVersion = String(format: "%d.%02d", version / 100, version % 100)
+    private func applyAddress(_ attribute: Attribute) {
+        address = attribute.data.prefix(6).map { String(format: "%02x", $0) }.joined(separator: "-")
     }
 
     private func applyBattery(_ bytes: [UInt8]) {

@@ -1,5 +1,8 @@
 import AVFoundation
-import CoreAudio
+
+#if os(macOS)
+    import CoreAudio
+#endif
 
 enum ToneError: LocalizedError {
     case outputNotFound
@@ -29,11 +32,15 @@ final class TonePlayer {
 
     private var engine: AVAudioEngine?
 
-    func play(_ tone: Tone, on address: String) throws {
+    func play(_ tone: Tone, on address: String?) throws {
         stop()
         let engine = AVAudioEngine()
         let player = AVAudioPlayerNode()
-        try engine.outputNode.auAudioUnit.setDeviceID(outputDevice(address))
+        #if os(macOS)
+            try engine.outputNode.auAudioUnit.setDeviceID(outputDevice(address))
+        #else
+            try useEarbudsOutput()
+        #endif
         let buffer = makeBuffer(tone)
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: buffer.format)
@@ -98,22 +105,35 @@ final class TonePlayer {
         return buffer
     }
 
-    private func outputDevice(_ address: String) throws -> AudioDeviceID {
-        var property = AudioObjectPropertyAddress(
-            mSelector: kAudioHardwarePropertyTranslateUIDToDevice,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain)
-        var identifier = "\(address.uppercased()):output" as CFString
-        var device = AudioDeviceID()
-        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
-        let status = withUnsafeMutablePointer(to: &identifier) {
-            AudioObjectGetPropertyData(
-                AudioObjectID(kAudioObjectSystemObject), &property,
-                UInt32(MemoryLayout<CFString>.size), $0, &size, &device)
+    #if os(macOS)
+        private func outputDevice(_ address: String?) throws -> AudioDeviceID {
+            guard let address else { throw ToneError.outputNotFound }
+            var property = AudioObjectPropertyAddress(
+                mSelector: kAudioHardwarePropertyTranslateUIDToDevice,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain)
+            var identifier = "\(address.uppercased()):output" as CFString
+            var device = AudioDeviceID()
+            var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+            let status = withUnsafeMutablePointer(to: &identifier) {
+                AudioObjectGetPropertyData(
+                    AudioObjectID(kAudioObjectSystemObject), &property,
+                    UInt32(MemoryLayout<CFString>.size), $0, &size, &device)
+            }
+            guard status == noErr, device != kAudioObjectUnknown else {
+                throw ToneError.outputNotFound
+            }
+            return device
         }
-        guard status == noErr, device != kAudioObjectUnknown else {
-            throw ToneError.outputNotFound
+    #else
+        private func useEarbudsOutput() throws {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback)
+            try session.setActive(true)
+            guard session.currentRoute.outputs.contains(where: { $0.portType == .bluetoothA2DP })
+            else {
+                throw ToneError.outputNotFound
+            }
         }
-        return device
-    }
+    #endif
 }
