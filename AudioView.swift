@@ -26,8 +26,9 @@ struct AudioView: View {
                         label(frequency), value: $store.gains[index], unit: " dB",
                         save: store.saveGains)
                 }
-            }
-            Grid(horizontalSpacing: 12, verticalSpacing: 6) {
+                Color.clear
+                    .frame(height: 2)
+                    .gridCellUnsizedAxes(.horizontal)
                 row("Bass", value: $store.bass, save: store.saveBassAndTreble)
                 row("Treble", value: $store.treble, save: store.saveBassAndTreble)
             }
