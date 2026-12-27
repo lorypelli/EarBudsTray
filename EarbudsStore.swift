@@ -144,6 +144,7 @@ final class EarbudsStore {
             try tonePlayer.play(newTone, on: address)
             message = nil
         } catch {
+            tonePlayer.releaseOutput()
             message = "Playback failed: \(error.localizedDescription)"
             return
         }

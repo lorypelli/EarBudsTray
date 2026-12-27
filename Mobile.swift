@@ -21,6 +21,12 @@ struct EarBudsTrayApp: App {
     }
 }
 
+struct QuitReleaseButton: View {
+    var body: some View {
+        EmptyView()
+    }
+}
+
 extension View {
     func panelWidth() -> some View {
         frame(maxWidth: 500)
@@ -44,5 +50,10 @@ extension TonePlayer {
         else {
             throw ToneError.outputNotFound
         }
+    }
+
+    func releaseOutput() {
+        try? AVAudioSession.sharedInstance().setActive(
+            false, options: .notifyOthersOnDeactivation)
     }
 }

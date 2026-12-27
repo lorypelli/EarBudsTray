@@ -44,8 +44,10 @@ final class TonePlayer {
     }
 
     func stop() {
-        engine?.stop()
-        engine = nil
+        guard let engine else { return }
+        engine.stop()
+        self.engine = nil
+        releaseOutput()
     }
 
     private func pan(_ tone: Tone) -> Float {

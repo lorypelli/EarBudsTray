@@ -78,6 +78,23 @@ struct MenuStatus: View {
     }
 }
 
+struct QuitReleaseButton: View {
+    @State private var releases: [NSRunningApplication] = []
+
+    var body: some View {
+        Button("Quit release") {
+            for app in releases {
+                app.terminate()
+            }
+        }
+        .controlSize(.small)
+        .disabled(releases.isEmpty)
+        .onReceive(NSWorkspace.shared.publisher(for: \.runningApplications)) { apps in
+            releases = apps.filter { $0.bundleIdentifier == "dev.lorypelli.EarBudsTray" }
+        }
+    }
+}
+
 extension View {
     func panelWidth() -> some View {
         frame(width: 376)
@@ -136,4 +153,6 @@ extension TonePlayer {
         }
         try engine.outputNode.auAudioUnit.setDeviceID(device)
     }
+
+    func releaseOutput() {}
 }

@@ -56,9 +56,12 @@ struct MenuView: View {
             }
             #if DEBUG
                 Spacer()
-                Label("Debug", systemImage: "hammer.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                HStack {
+                    QuitReleaseButton()
+                    Label("Debug", systemImage: "hammer.fill")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
             #endif
         }
     }

@@ -11,11 +11,9 @@ struct DeviceView: View {
             HStack {
                 TextField("New name", text: $name)
                     .textFieldStyle(.roundedBorder)
-                Button("Rename") {
-                    store.rename(trimmedName)
-                    name = ""
-                }
-                .disabled(trimmedName.isEmpty || trimmedName.utf8.count > Self.maximumNameLength)
+                    .onSubmit(rename)
+                Button("Rename", action: rename)
+                    .disabled(!isNameValid)
             }
             .disabled(store.isLocked)
             Text(
@@ -49,5 +47,15 @@ struct DeviceView: View {
 
     private var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var isNameValid: Bool {
+        !trimmedName.isEmpty && trimmedName.utf8.count <= Self.maximumNameLength
+    }
+
+    private func rename() {
+        guard isNameValid else { return }
+        store.rename(trimmedName)
+        name = ""
     }
 }
