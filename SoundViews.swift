@@ -10,9 +10,16 @@ struct CleanView: View {
             } stop: {
                 store.stopTone()
             }
-            Text(isCleaning ? "Cleaning…" : "A 30-second low tone that clears the speaker mesh.")
-                .font(.caption)
+            Text(
+                isCleaning
+                    ? "Cleaning…"
+                    : "A 30-second low tone that helps push water and loose dust out of the speakers."
+            )
+            .font(.caption)
             Text("Turn up the volume for the best result.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text("For earwax, brush the mesh gently with a dry soft brush.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
