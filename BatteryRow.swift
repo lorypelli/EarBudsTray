@@ -1,14 +1,18 @@
 import SwiftUI
 
 struct BatteryRow: View {
-    let store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            BatteryTile(title: "Left", symbol: "earbuds", battery: store.left)
-            BatteryTile(title: "Right", symbol: "earbuds", battery: store.right)
+            BatteryTile(title: "Left", symbol: earbud("left"), battery: store.left)
+            BatteryTile(title: "Right", symbol: earbud("right"), battery: store.right)
             BatteryTile(title: "Case", symbol: "earbuds.case", battery: store.charger)
         }
+    }
+
+    private func earbud(_ side: String) -> String {
+        if #available(macOS 26, iOS 26, *) { "earbud.\(side)" } else { "earbuds" }
     }
 }
 
@@ -19,7 +23,7 @@ struct BatteryTile: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Image(systemName: symbol).font(.title2).frame(height: 24)
+            Image(systemName: symbol).font(.title2).frame(minHeight: 24)
             Text(title).font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 2) {
                 if battery?.isCharging == true {
@@ -32,7 +36,7 @@ struct BatteryTile: View {
             }
             .foregroundStyle(battery?.isStale == true ? .secondary : .primary)
             .font(.headline)
-            .frame(height: 18)
+            .frame(minHeight: 18)
             ProgressView(value: battery?.level ?? 0, total: 100)
                 .tint(color)
                 .frame(maxWidth: 90)

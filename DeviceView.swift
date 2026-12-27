@@ -3,7 +3,7 @@ import SwiftUI
 struct DeviceView: View {
     private static let maximumNameLength = 20
 
-    let store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
     @State private var name = ""
 
     var body: some View {
@@ -41,7 +41,7 @@ struct DeviceView: View {
                 }
             }
             Divider()
-            ForgetButton(store: store)
+            ForgetButton()
         }
     }
 

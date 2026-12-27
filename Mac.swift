@@ -10,7 +10,8 @@ struct EarBudsTrayApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuView(store: store)
+            MenuView()
+                .environment(store)
         } label: {
             MenuLabel(store: store)
         }
@@ -115,16 +116,20 @@ extension View {
 }
 
 struct PanelFooter: View {
-    let store: EarbudsStore
-    @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
+    @Environment(EarbudsStore.self) private var store
+    @State private var loginStatus = SMAppService.mainApp.status
 
     var body: some View {
         Divider()
         HStack {
             Toggle(
                 "Launch at login",
-                isOn: Binding(get: { launchesAtLogin }, set: { setLaunchAtLogin($0) })
+                isOn: Binding(get: { loginStatus == .enabled }, set: { setLaunchAtLogin($0) })
             )
+            if loginStatus == .requiresApproval {
+                Button("Allow in Settings…") { SMAppService.openSystemSettingsLoginItems() }
+                    .controlSize(.small)
+            }
             Spacer()
             Button("Quit") { NSApp.terminate(nil) }
         }
@@ -142,29 +147,19 @@ struct PanelFooter: View {
     }
 
     private func refresh() {
-        launchesAtLogin = SMAppService.mainApp.status == .enabled
+        loginStatus = SMAppService.mainApp.status
     }
 }
 
 extension TonePlayer {
     func selectOutput(_ engine: AVAudioEngine, address: String?) throws {
-        guard let address else { throw ToneError.outputNotFound }
-        var property = AudioObjectPropertyAddress(
-            mSelector: kAudioHardwarePropertyTranslateUIDToDevice,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain)
-        var identifier = "\(address.uppercased()):output" as CFString
-        var device = AudioDeviceID()
-        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
-        let status = withUnsafeMutablePointer(to: &identifier) {
-            AudioObjectGetPropertyData(
-                AudioObjectID(kAudioObjectSystemObject), &property,
-                UInt32(MemoryLayout<CFString>.size), $0, &size, &device)
-        }
-        guard status == noErr, device != kAudioObjectUnknown else {
+        guard let address,
+            let device = try AudioHardwareSystem.shared.device(
+                forUID: "\(address.uppercased()):output")
+        else {
             throw ToneError.outputNotFound
         }
-        try engine.outputNode.auAudioUnit.setDeviceID(device)
+        try engine.outputNode.auAudioUnit.setDeviceID(device.id)
     }
 
     func releaseOutput() {}

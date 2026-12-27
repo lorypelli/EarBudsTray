@@ -1,11 +1,11 @@
 import SwiftUI
 
 struct CleanView: View {
-    let store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TargetButtons(store: store, isActive: isCleaning) {
+            TargetButtons(isActive: isCleaning) {
                 store.play(.cleaning($0))
             } stop: {
                 store.stopTone()
@@ -31,7 +31,7 @@ struct CleanView: View {
 }
 
 struct TestView: View {
-    let store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -63,12 +63,12 @@ struct TestView: View {
 }
 
 struct FindView: View {
-    let store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             TargetButtons(
-                store: store, isActive: store.ringing != nil, start: store.ring,
+                isActive: store.ringing != nil, start: store.ring,
                 stop: store.stopRinging)
             Text("Makes the earbuds play a loud sound.")
                 .font(.caption)
@@ -78,7 +78,7 @@ struct FindView: View {
 }
 
 struct TargetButtons: View {
-    let store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
     let isActive: Bool
     let start: (EarTarget) -> Void
     let stop: () -> Void

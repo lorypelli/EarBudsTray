@@ -9,7 +9,9 @@ struct EarBudsTrayApp: App {
     var body: some Scene {
         WindowGroup {
             ScrollView {
-                MenuView(store: store).frame(maxWidth: .infinity)
+                MenuView()
+                    .frame(maxWidth: .infinity)
+                    .environment(store)
             }
             .buttonStyle(.bordered)
         }
@@ -34,8 +36,6 @@ extension View {
 }
 
 struct PanelFooter: View {
-    let store: EarbudsStore
-
     var body: some View {
         EmptyView()
     }

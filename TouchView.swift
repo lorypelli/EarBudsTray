@@ -6,7 +6,7 @@ struct TouchView: View {
         10: "Volume down",
     ]
 
-    let store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
 
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 8) {
@@ -27,14 +27,14 @@ struct TouchView: View {
         }
         .disabled(store.isLocked)
         ConfirmedButton(
-            store: store, request: .restoreTouch, title: "Restore defaults", action: "Restore",
+            request: .restoreTouch, title: "Restore defaults", action: "Restore",
             message: "All gestures go back to their defaults.",
             perform: store.restoreTouchDefaults)
     }
 
     private func picker(_ gesture: Gesture) -> some View {
         Picker(
-            gesture.actionName,
+            "\(gesture.side == 1 ? "Left" : "Right") \(gesture.actionName)",
             selection: Binding(
                 get: { store.touchFunctions[gesture] ?? 0 },
                 set: { store.setTouchFunction($0, for: gesture) }
@@ -46,6 +46,18 @@ struct TouchView: View {
         }
         .labelsHidden()
         .controlSize(.small)
-        .frame(maxWidth: .infinity)
+        .flexibleSizing()
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+extension View {
+    @ViewBuilder
+    fileprivate func flexibleSizing() -> some View {
+        if #available(macOS 26, iOS 26, *) {
+            buttonSizing(.flexible)
+        } else {
+            self
+        }
     }
 }

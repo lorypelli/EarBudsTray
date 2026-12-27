@@ -19,6 +19,7 @@ final class BatteryAlerts: NSObject, UNUserNotificationCenterDelegate {
         guard let battery, !battery.isStale else { return }
         if battery.isCharging || battery.level > Self.rearmLevel {
             notified[part] = nil
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [part])
             return
         }
         guard let threshold = Self.thresholds.first(where: { battery.level <= $0 }),
@@ -33,7 +34,7 @@ final class BatteryAlerts: NSObject, UNUserNotificationCenterDelegate {
             UNNotificationRequest(identifier: part, content: content, trigger: nil))
     }
 
-    nonisolated func userNotificationCenter(
+    func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]

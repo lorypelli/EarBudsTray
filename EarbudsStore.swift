@@ -52,7 +52,7 @@ final class EarbudsStore {
             while let self {
                 link.connectIfNeeded()
                 ticks += 1
-                if ticks % 5 == 0 {
+                if ticks.isMultiple(of: 5) {
                     requestBattery()
                 }
                 try? await Task.sleep(for: .seconds(3))

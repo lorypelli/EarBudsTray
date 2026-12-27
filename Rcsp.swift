@@ -31,7 +31,7 @@ nonisolated struct Packet {
     }
 
     static func take(from buffer: inout [UInt8]) -> Packet? {
-        guard let start = buffer.indices.first(where: { buffer[$0...].starts(with: header) }) else {
+        guard let start = buffer.firstRange(of: header)?.lowerBound else {
             buffer = Array(buffer.suffix(2))
             return nil
         }

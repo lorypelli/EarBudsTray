@@ -1,9 +1,10 @@
 import SwiftUI
 
 struct AudioView: View {
-    @Bindable var store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
 
     var body: some View {
+        @Bindable var store = store
         Group {
             HStack {
                 Text("Audio preset")
@@ -45,7 +46,7 @@ struct AudioView: View {
         }
         .disabled(store.isLocked)
         ConfirmedButton(
-            store: store, request: .restoreAudio, title: "Restore defaults", action: "Restore",
+            request: .restoreAudio, title: "Restore defaults", action: "Restore",
             message: "Preset, bass, treble and game mode go back to their defaults.",
             perform: store.restoreAudioDefaults)
     }
@@ -55,11 +56,16 @@ struct AudioView: View {
     ) -> some View {
         GridRow {
             Text(title).gridColumnAlignment(.trailing)
-            Slider(value: value, in: -12...12, step: 1) { editing in
+            slider(
+                Binding(
+                    get: { value.wrappedValue },
+                    set: { value.wrappedValue = Double(Int($0.rounded())) })
+            ) { editing in
                 if !editing {
                     save()
                 }
             }
+            .accessibilityLabel(title)
             Text((-12.0).formatted() + unit)
                 .hidden()
                 .overlay(alignment: .trailing) { Text(value.wrappedValue.formatted() + unit) }
@@ -67,6 +73,17 @@ struct AudioView: View {
         }
         .font(.caption)
         .monospacedDigit()
+    }
+
+    @ViewBuilder
+    private func slider(_ value: Binding<Double>, changed: @escaping (Bool) -> Void) -> some View {
+        if #available(macOS 26, iOS 26, *) {
+            Slider(
+                value: value, in: -12...12, neutralValue: 0, label: { EmptyView() },
+                onEditingChanged: changed)
+        } else {
+            Slider(value: value, in: -12...12, onEditingChanged: changed)
+        }
     }
 
     private func label(_ frequency: Int) -> String {

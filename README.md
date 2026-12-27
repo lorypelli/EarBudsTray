@@ -16,7 +16,7 @@ A macOS menu bar app, also for iPhone and iPad, that shows the battery of J53 Bl
 
 ## Requirements
 
-- macOS 14 or later, or iOS / iPadOS 17 or later
+- macOS 15 or later, or iOS / iPadOS 18 or later
 - Xcode 26 or later and [Homebrew](https://brew.sh) to build
 - J53 earbuds (Jieli chip). Other Jieli earbuds might work, but none has been tried.
 

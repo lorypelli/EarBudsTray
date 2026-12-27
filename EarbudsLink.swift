@@ -36,7 +36,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     private var buffer: [UInt8] = []
     private var challenge: [UInt8] = []
     private var sequence: UInt8 = 0
-    private var startedAt = Date.distantPast
+    private var startedAt = ContinuousClock.now
     private var hasFailed = false
 
     var isRemembering: Bool { rememberedID != nil }
@@ -55,7 +55,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     }
 
     func connectIfNeeded() {
-        let isExpired = Date().timeIntervalSince(startedAt) > 8
+        let isExpired = startedAt.duration(to: .now) > .seconds(8)
         if let peripheral {
             let isWaiting = rememberedID != nil && peripheral.state != .connected
             if phase == .open && peripheral.state != .connected {
@@ -125,7 +125,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     }
 
     func centralManager(_ central: CBCentralManager, didConnect connected: CBPeripheral) {
-        startedAt = Date()
+        startedAt = .now
         hasFailed = false
         onStateChange?(.connecting, connected.name)
         connected.discoverServices([Self.service])
@@ -197,7 +197,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         central.stopScan()
         peripheral = found
         found.delegate = self
-        startedAt = Date()
+        startedAt = .now
         central.connect(found)
     }
 
@@ -207,7 +207,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         writer = nil
         phase = .deviceAnswer
         hasFailed = state != .disconnected
-        startedAt = Date()
+        startedAt = .now
         if let closing, central.state == .poweredOn {
             central.cancelPeripheralConnection(closing)
         }

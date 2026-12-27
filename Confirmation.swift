@@ -21,7 +21,7 @@ struct Confirmation: View {
 }
 
 struct ConfirmedButton: View {
-    let store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
     let request: PendingAction
     let title: String
     let action: String
@@ -49,11 +49,11 @@ struct ConfirmedButton: View {
 }
 
 struct ForgetButton: View {
-    let store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
 
     var body: some View {
         ConfirmedButton(
-            store: store, request: .forget, title: "Change earbuds", action: "Change",
+            request: .forget, title: "Change earbuds", action: "Change",
             message: "The app will connect to the first earbuds it finds.",
             perform: store.forgetEarbuds)
     }

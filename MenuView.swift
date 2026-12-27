@@ -10,7 +10,7 @@ struct MenuView: View {
         case device = "Device"
     }
 
-    let store: EarbudsStore
+    @Environment(EarbudsStore.self) private var store
     @State private var tab = Tab.audio
 
     var body: some View {
@@ -20,7 +20,7 @@ struct MenuView: View {
                 ProgressView(action == .restart ? "Restarting…" : "Powering off…")
                     .frame(maxWidth: .infinity)
             } else if store.isReady {
-                BatteryRow(store: store)
+                BatteryRow()
                 Picker("Section", selection: $tab) {
                     ForEach(Tab.allCases, id: \.self) { tab in
                         Text(tab.rawValue).tag(tab)
@@ -32,12 +32,12 @@ struct MenuView: View {
                 .onChange(of: tab) { store.report(nil) }
                 section
             } else if store.isRemembering {
-                ForgetButton(store: store)
+                ForgetButton()
             }
             if let message = store.message {
                 Text(message).font(.caption).foregroundStyle(.red)
             }
-            PanelFooter(store: store)
+            PanelFooter()
         }
         .padding()
         .panelWidth()
@@ -70,17 +70,17 @@ struct MenuView: View {
     private var section: some View {
         switch tab {
         case .audio:
-            AudioView(store: store)
+            AudioView()
         case .touch:
-            TouchView(store: store)
+            TouchView()
         case .clean:
-            CleanView(store: store)
+            CleanView()
         case .test:
-            TestView(store: store)
+            TestView()
         case .find:
-            FindView(store: store)
+            FindView()
         case .device:
-            DeviceView(store: store)
+            DeviceView()
         }
     }
 }
