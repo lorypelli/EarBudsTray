@@ -39,6 +39,7 @@ final class EarbudsStore {
     @ObservationIgnored private var toneTimer: Task<Void, Never>?
     @ObservationIgnored private var ringingTimer: Task<Void, Never>?
     @ObservationIgnored private var rebootTimer: Task<Void, Never>?
+    @ObservationIgnored private var dropTimer: Task<Void, Never>?
     @ObservationIgnored private var advRequest: UInt8?
     @ObservationIgnored private var address: String?
 
@@ -84,6 +85,8 @@ final class EarbudsStore {
 
     func forgetEarbuds() {
         link.forget()
+        dropTimer?.cancel()
+        apply(.disconnected, nil)
         isRemembering = false
         name = "Earbuds"
         left = nil
@@ -227,6 +230,16 @@ final class EarbudsStore {
     }
 
     private func update(_ newState: LinkState, _ deviceName: String?) {
+        dropTimer?.cancel()
+        if state == .ready && [.disconnected, .connecting].contains(newState) {
+            let grace = newState == .disconnected ? 0.5 : 2
+            dropTimer = after(grace) { [weak self] in self?.apply(newState, deviceName) }
+            return
+        }
+        apply(newState, deviceName)
+    }
+
+    private func apply(_ newState: LinkState, _ deviceName: String?) {
         if (state == .ready) != (newState == .ready) {
             pending = nil
         }
