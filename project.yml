@@ -25,6 +25,7 @@ targets:
         "CODE_SIGNING_ALLOWED[config=Release][sdk=iphoneos*]": NO
         MARKETING_VERSION: "${VERSION}"
         CURRENT_PROJECT_VERSION: $(MARKETING_VERSION)
+        CONFIGURATION_BUILD_DIR: $(PROJECT_DIR)/build/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: EarBudsTray uses Bluetooth to connect to your earbuds, show their battery and change their settings.

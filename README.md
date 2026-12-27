@@ -49,7 +49,7 @@ Then press Run in Xcode, or build from the terminal:
 
 ```sh
 xcodebuild -scheme EarBudsTray -configuration Release -destination 'generic/platform=macOS' -derivedDataPath build build
-cp -R build/Build/Products/Release/EarBudsTray.app /Applications
+cp -R build/Release/EarBudsTray.app /Applications
 ```
 
 On the first launch, allow Bluetooth access. Clean and Test play audio, so the earbuds must also be connected in the system Bluetooth settings.
