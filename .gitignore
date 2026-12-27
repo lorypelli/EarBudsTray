@@ -3,4 +3,5 @@
 *.xcodeproj/
 *.plist
 build/
+DerivedData/
 .env
