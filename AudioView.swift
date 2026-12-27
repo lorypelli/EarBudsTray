@@ -24,7 +24,7 @@ struct AudioView: View {
                     frequency, index in
                     row(
                         label(frequency), value: $store.gains[index], unit: " dB",
-                        save: store.saveCustomGains)
+                        save: store.saveGains)
                 }
             }
             Grid(horizontalSpacing: 12, verticalSpacing: 6) {
@@ -59,7 +59,10 @@ struct AudioView: View {
                     save()
                 }
             }
-            Text(value.wrappedValue.formatted() + unit).gridColumnAlignment(.trailing)
+            Text((-12.0).formatted() + unit)
+                .hidden()
+                .overlay(alignment: .trailing) { Text(value.wrappedValue.formatted() + unit) }
+                .gridColumnAlignment(.trailing)
         }
         .font(.caption)
         .monospacedDigit()

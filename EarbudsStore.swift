@@ -96,8 +96,9 @@ final class EarbudsStore {
         sendSystem(equalizer(id, preset.gains))
     }
 
-    func saveCustomGains() {
-        sendSystem(equalizer(EqualizerPreset.customID, gains))
+    func saveGains() {
+        let match = presets.first { $0.id != EqualizerPreset.customID && $0.gains == gains }
+        sendSystem(equalizer(match?.id ?? EqualizerPreset.customID, gains))
     }
 
     func saveBassAndTreble() {
