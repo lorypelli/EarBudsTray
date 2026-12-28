@@ -7,9 +7,9 @@ secrets-team:
 generate:
 	@VERSION=$$(date +%Y.%-m.%-d) XCODE_VERSION=$$(xcodebuild -version | awk 'NR==1{print $$2}') DEVELOPMENT_TEAM=$$(sed -n 's/^DEVELOPMENT_TEAM=//p' .env 2> /dev/null) xcodegen
 format:
-	@xcrun swift-format format -i *.swift
+	@xcrun swift-format format -i -r Core Mac Mobile Views
 lint:
-	@xcrun swift-format lint *.swift
+	@xcrun swift-format lint -r Core Mac Mobile Views
 secrets:
 	@bash ./scripts/secrets.sh
 secrets-debug:

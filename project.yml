@@ -8,13 +8,12 @@ targets:
         type: application
         supportedDestinations: [iOS, macOS]
         sources:
-            - {
-                  path: .,
-                  includes: ["*.swift", "*.icon"],
-                  excludes: [Mac.swift, Mobile.swift],
-              }
-            - { path: Mac.swift, destinationFilters: [macOS] }
-            - { path: Mobile.swift, destinationFilters: [iOS] }
+            - AppIcon.icon
+            - AppIconDebug.icon
+            - Core
+            - Views
+            - { path: Mac, destinationFilters: [macOS] }
+            - { path: Mobile, destinationFilters: [iOS] }
         info:
             path: Info.plist
             properties:

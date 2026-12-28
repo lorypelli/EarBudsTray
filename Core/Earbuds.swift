@@ -33,6 +33,11 @@ nonisolated struct Gesture: Identifiable, Hashable {
     let side: UInt8
     let action: UInt8
 
+    static let functions: KeyValuePairs<UInt8, String> = [
+        0: "None", 2: "Assistant", 3: "Previous", 4: "Next", 5: "Play / Pause", 9: "Volume up",
+        10: "Volume down",
+    ]
+
     var id: Self { self }
 
     var actionName: String {

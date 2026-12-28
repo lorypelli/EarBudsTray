@@ -1,11 +1,6 @@
 import SwiftUI
 
 struct TouchView: View {
-    private static let functions: KeyValuePairs<UInt8, String> = [
-        0: "None", 2: "Assistant", 3: "Previous", 4: "Next", 5: "Play / Pause", 9: "Volume up",
-        10: "Volume down",
-    ]
-
     @Environment(EarbudsStore.self) private var store
 
     var body: some View {
@@ -26,10 +21,7 @@ struct TouchView: View {
             }
         }
         .disabled(store.isLocked)
-        ConfirmedButton(
-            request: .restoreTouch, title: "Restore defaults", action: "Restore",
-            message: "All gestures go back to their defaults.",
-            perform: store.restoreTouchDefaults)
+        RestoreTouchButton()
     }
 
     private func picker(_ gesture: Gesture) -> some View {
@@ -40,7 +32,7 @@ struct TouchView: View {
                 set: { store.setTouchFunction($0, for: gesture) }
             )
         ) {
-            ForEach(Self.functions, id: \.key) { function in
+            ForEach(Gesture.functions, id: \.key) { function in
                 Text(function.value).tag(function.key)
             }
         }
