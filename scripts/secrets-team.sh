@@ -7,7 +7,7 @@ if grep -qs "^DEVELOPMENT_TEAM=[^[:space:]]" "$FILE_PATH"; then
     exit 0
 fi
 
-TEAM="$(defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier 2> /dev/null | grep -m 1 -oE 'teamID = "?[A-Z0-9]+' | grep -oE '[A-Z0-9]+$')"
+TEAM="$(defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier 2> /dev/null | awk '/teamID/ { sub(/;/, ""); print $3; exit }')"
 
 if [[ -z "$TEAM" ]]; then
     echo -e "\x1b[1;33m[WARNING]\x1b[0m No team found, add your Apple ID in Xcode to run on iPhone and iPad!"
