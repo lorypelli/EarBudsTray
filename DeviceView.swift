@@ -56,6 +56,8 @@ struct DeviceView: View {
     private func rename() {
         guard isNameValid else { return }
         store.rename(trimmedName)
-        name = ""
+        if store.name == trimmedName {
+            name = ""
+        }
     }
 }

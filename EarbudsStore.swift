@@ -42,6 +42,7 @@ final class EarbudsStore {
     @ObservationIgnored private var dropTimer: Task<Void, Never>?
     @ObservationIgnored private var advRequest: UInt8?
     @ObservationIgnored private var address: String?
+    @ObservationIgnored private var appliedSystem: [UInt8: Attribute] = [:]
 
     init() {
         link.onStateChange = { [weak self] state, name in self?.update(state, name) }
@@ -163,16 +164,18 @@ final class EarbudsStore {
     }
 
     func ring(_ target: EarTarget) {
+        guard link.send(Opcode.searchDevice, [1, 1, 0, 30, target.rawValue, 1]) != nil else {
+            return
+        }
         ringing = target
-        link.send(Opcode.searchDevice, [1, 1, 0, 30, target.rawValue, 1])
         ringingTimer?.cancel()
         ringingTimer = after(30) { [weak self] in self?.ringing = nil }
     }
 
     func stopRinging() {
+        guard link.send(Opcode.searchDevice, [1, 0, 0, 0, 0, 1]) != nil else { return }
         ringingTimer?.cancel()
         ringing = nil
-        link.send(Opcode.searchDevice, [1, 0, 0, 0, 0, 1])
     }
 
     func report(_ failure: String?) {
@@ -207,13 +210,18 @@ final class EarbudsStore {
 
     private func sendSystem(_ attribute: Attribute) {
         message = nil
-        link.send(Opcode.setSysInfo, [0xFF] + attribute.encoded)
+        guard link.send(Opcode.setSysInfo, [0xFF] + attribute.encoded) != nil else {
+            if let previous = appliedSystem[attribute.type] {
+                applySys(previous)
+            }
+            return
+        }
         applySys(attribute)
     }
 
     private func sendSetting(_ attribute: Attribute) {
         message = nil
-        link.send(Opcode.setAdvInfo, attribute.encoded)
+        guard link.send(Opcode.setAdvInfo, attribute.encoded) != nil else { return }
         applyAdv(attribute)
     }
 
@@ -336,6 +344,7 @@ final class EarbudsStore {
     }
 
     private func applySys(_ attribute: Attribute) {
+        appliedSystem[attribute.type] = attribute
         switch attribute.type {
         case 4 where attribute.data.count == 11:
             presetID = attribute.data[0]

@@ -31,8 +31,13 @@ struct MenuView: View {
                 .disabled(store.isLocked)
                 .onChange(of: tab) { store.report(nil) }
                 section
-            } else if store.isRemembering {
-                ForgetButton()
+            } else {
+                if store.left != nil || store.right != nil || store.charger != nil {
+                    BatteryRow()
+                }
+                if store.isRemembering {
+                    ForgetButton()
+                }
             }
             if let message = store.message {
                 Text(message).font(.caption).foregroundStyle(.red)
