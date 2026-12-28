@@ -18,7 +18,7 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - run: make setup generate
-            - run: xcodebuild -scheme EarBudsTray -configuration Release -derivedDataPath build -destination generic/platform=macOS
+            - run: xcodebuild -configuration Release
             - uses: apple-actions/import-codesign-certs@v7
               with:
                   p12-file-base64: ${{ secrets.SIGNING_CERTIFICATE }}
@@ -35,7 +35,7 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - run: make setup generate
-            - run: xcodebuild -scheme EarBudsTray -configuration Release -derivedDataPath build -destination generic/platform=iOS
+            - run: xcodebuild -configuration Release -sdk iphoneos
             - run: ditto build/Release-iphoneos/EarBudsTray.app build/Payload/EarBudsTray.app
             - run: zip -qry EarBudsTray.ipa Payload
               working-directory: build

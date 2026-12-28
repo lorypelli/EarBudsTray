@@ -48,7 +48,7 @@ open EarBudsTray.xcodeproj
 Then press Run in Xcode, or build from the terminal:
 
 ```sh
-xcodebuild -scheme EarBudsTray -configuration Release -destination 'generic/platform=macOS' -derivedDataPath build build
+xcodebuild -configuration Release
 cp -R build/Release/EarBudsTray.app /Applications
 ```
 

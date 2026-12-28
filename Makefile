@@ -9,6 +9,6 @@ format:
 lint:
 	@xcrun swift-format lint *.swift
 secrets:
-	@bash ./secrets.sh
+	@bash ./scripts/secrets.sh
 secrets-debug:
-	@bash ./secrets-debug.sh
+	@bash ./scripts/secrets-debug.sh
