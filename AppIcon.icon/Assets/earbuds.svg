@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="860" y2="860">
+      <stop offset="0" stop-color="#8272ff"/>
+      <stop offset="1" stop-color="#4b3dc4"/>
+    </linearGradient>
+    <linearGradient id="tip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bbb4f7"/>
+      <stop offset="1" stop-color="#8f86d8"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="468" cy="333" rx="75" ry="92" transform="rotate(-11 468 333)" fill="url(#tip)"/>
+  <ellipse cx="557" cy="450" rx="72" ry="92" transform="rotate(11 557 450)" fill="url(#tip)"/>
+  <path fill="url(#body)" d="M204 347 L131 647 A60 60 0 0 0 248 675 L299 465 L336 337 Z"/>
+  <circle cx="336.5" cy="336.5" r="133" fill="url(#body)"/>
+  <path fill="url(#body)" d="M825 464 L898 762 A60 60 0 0 1 781 790 L730 580 L692 453 Z"/>
+  <circle cx="692.5" cy="453.5" r="133" fill="url(#body)"/>
+  <g stroke="#24215c" stroke-linecap="round" fill="none">
+    <path stroke-width="37" d="M390 288 L409 358"/>
+    <path stroke-width="37" d="M638 405 L620 475"/>
+    <path stroke-width="43" d="M197 625 L185 673"/>
+    <path stroke-width="43" d="M831 742 L843 790"/>
+  </g>
+</svg>
