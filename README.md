@@ -54,7 +54,7 @@ cp -R build/Release/EarBudsTray.app /Applications
 
 On the first launch, allow Bluetooth access. Clean and Test play audio, so the earbuds must also be connected in the system Bluetooth settings.
 
-For iPhone and iPad, pick your device in Xcode and set your team under Signing & Capabilities; generating the project again resets it. These versions build but have not been tested on a device.
+For iPhone and iPad, pick your device in Xcode. To sign with your own team, add your Apple ID in Xcode and run `make secrets-team generate`. These versions build but have not been tested on a device.
 
 ## Development
 

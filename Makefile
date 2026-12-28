@@ -1,9 +1,9 @@
-.PHONY: all setup generate format lint secrets secrets-debug secrets-tap
-all: setup generate format lint secrets secrets-debug secrets-tap
+.PHONY: all setup generate format lint secrets secrets-debug secrets-tap secrets-team
+all: setup secrets-team generate format lint secrets secrets-debug secrets-tap
 setup:
 	@brew bundle --no-upgrade
 generate:
-	@VERSION=$$(date +%Y.%-m.%-d) XCODE_VERSION=$$(xcodebuild -version | awk 'NR==1{print $$2}') xcodegen
+	@VERSION=$$(date +%Y.%-m.%-d) XCODE_VERSION=$$(xcodebuild -version | awk 'NR==1{print $$2}') DEVELOPMENT_TEAM=$$(sed -n 's/^DEVELOPMENT_TEAM=//p' .env 2> /dev/null) xcodegen
 format:
 	@xcrun swift-format format -i *.swift
 lint:
@@ -14,3 +14,5 @@ secrets-debug:
 	@bash ./scripts/secrets-debug.sh
 secrets-tap:
 	@bash ./scripts/secrets-tap.sh
+secrets-team:
+	@bash ./scripts/secrets-team.sh

@@ -27,6 +27,7 @@ targets:
                 CODE_SIGN_IDENTITY[config=Release][sdk=macosx*]: "-"
                 CODE_SIGN_STYLE[config=Debug][sdk=macosx*]: Manual
                 CODE_SIGNING_ALLOWED[config=Release][sdk=iphoneos*]: NO
+                DEVELOPMENT_TEAM[sdk=iphoneos*]: ${DEVELOPMENT_TEAM}
                 MARKETING_VERSION: ${VERSION}
                 CURRENT_PROJECT_VERSION: $(MARKETING_VERSION)
                 CONFIGURATION_BUILD_DIR: $(PROJECT_DIR)/build/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)
