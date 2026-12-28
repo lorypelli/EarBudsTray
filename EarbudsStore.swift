@@ -231,8 +231,9 @@ final class EarbudsStore {
 
     private func update(_ newState: LinkState, _ deviceName: String?) {
         dropTimer?.cancel()
-        if state == .ready && [.disconnected, .connecting].contains(newState) {
-            let grace = newState == .disconnected ? 0.5 : 2
+        let isReadyDrop = state == .ready && [.disconnected, .connecting].contains(newState)
+        if isReadyDrop || state == .connecting && newState == .disconnected {
+            let grace = isReadyDrop && newState == .disconnected ? 0.5 : 2
             dropTimer = after(grace) { [weak self] in self?.apply(newState, deviceName) }
             return
         }
