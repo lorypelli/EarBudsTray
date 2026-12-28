@@ -37,12 +37,9 @@ struct MenuLabel: View {
     }
 
     private var statusImage: NSImage? {
-        let status =
-            store.isReady
-            ? MenuStatus(
-                left: store.left, right: store.right, charger: store.charger,
-                isInCall: store.isInCall)
-            : MenuStatus(left: nil, right: nil, charger: nil)
+        let status = MenuStatus(
+            left: store.left, right: store.right, charger: store.charger,
+            isInCall: store.isInCall)
         let renderer = ImageRenderer(content: status)
         renderer.scale = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
         let image = renderer.nsImage
@@ -88,7 +85,7 @@ struct MenuStatus: View {
                 .monospacedDigit()
         }
         .frame(width: 22)
-        .opacity(battery?.isStale == true ? 0.4 : 1)
+        .opacity(battery?.isStale == true ? 0.5 : 1)
     }
 }
 
