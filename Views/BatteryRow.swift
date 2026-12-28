@@ -25,14 +25,17 @@ struct BatteryTile: View {
         VStack(spacing: 4) {
             Image(systemName: symbol).font(.title2).frame(minHeight: 24)
             Text(title).font(.caption).foregroundStyle(.secondary)
-            HStack(spacing: 2) {
-                if battery?.isCharging == true {
-                    Image(systemName: "bolt.fill")
+            ZStack {
+                Image(systemName: "bolt.fill").hidden()
+                HStack(spacing: 2) {
+                    if battery?.isCharging == true {
+                        Image(systemName: "bolt.fill")
+                    }
+                    if battery?.isStale == true {
+                        Image(systemName: "clock")
+                    }
+                    Text(battery.map { "\($0.level.formatted())%" } ?? "—").monospacedDigit()
                 }
-                if battery?.isStale == true {
-                    Image(systemName: "clock")
-                }
-                Text(battery.map { "\($0.level.formatted())%" } ?? "—").monospacedDigit()
             }
             .foregroundStyle(battery?.isStale == true ? .secondary : .primary)
             .font(.headline)
