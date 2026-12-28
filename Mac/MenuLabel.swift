@@ -34,10 +34,14 @@ struct MenuStatus: View {
             #if DEBUG
                 Image(systemName: "hammer.fill").font(.system(size: 11))
             #endif
-            if isInCall {
-                RingingPhone(size: 17)
+            Group {
+                if isInCall {
+                    RingingPhone(size: 17)
+                } else {
+                    Image(systemName: "earbuds").font(.system(size: 15))
+                }
             }
-            Image(systemName: "earbuds").font(.system(size: 15))
+            .frame(width: 24)
             column("L", left)
             column("R", right)
             column("C", charger)
