@@ -19,7 +19,14 @@ final class EarbudsStore {
     private(set) var touchFunctions: [Gesture: UInt8] = [:]
     private(set) var ringing: EarTarget?
     private(set) var tone: Tone?
-    private(set) var message: String?
+    private(set) var message: String? {
+        didSet {
+            messageTimer?.cancel()
+            if message != nil {
+                messageTimer = after(8) { [weak self] in self?.message = nil }
+            }
+        }
+    }
     private(set) var rebooting: PowerAction?
     var pending: PendingAction?
     var gains = [Double](repeating: 0, count: 10)
@@ -40,6 +47,7 @@ final class EarbudsStore {
     @ObservationIgnored private var ringingTimer: Task<Void, Never>?
     @ObservationIgnored private var rebootTimer: Task<Void, Never>?
     @ObservationIgnored private var dropTimer: Task<Void, Never>?
+    @ObservationIgnored private var messageTimer: Task<Void, Never>?
     @ObservationIgnored private var advRequest: UInt8?
     @ObservationIgnored private var skippedEcho: [UInt8]?
     @ObservationIgnored private(set) var address: String?
