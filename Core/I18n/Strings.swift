@@ -74,6 +74,7 @@ nonisolated struct Strings: Sendable {
     let allowInSettings: String
     let launchAtLoginFailed: @Sendable (String) -> String
     let disconnectFailed: String
+    let audioUnreachable: String
     let gesture: String
     let audioPreset: String
     let bass: String

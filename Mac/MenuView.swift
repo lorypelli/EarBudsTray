@@ -17,6 +17,7 @@ struct MenuView: View {
     }
 
     @Environment(EarbudsStore.self) private var store
+    @Environment(AudioConnection.self) private var audio
     @State private var tab = Tab.audio
 
     var body: some View {
@@ -46,7 +47,7 @@ struct MenuView: View {
                     ForgetButton()
                 }
             }
-            if let message = store.message {
+            if let message = store.message ?? audio.failure {
                 Text(message).font(.caption).foregroundStyle(.red)
             }
             PanelFooter()
@@ -58,11 +59,17 @@ struct MenuView: View {
         .onAppear { store.refresh() }
     }
 
+    private var status: String {
+        let isReconnecting =
+            store.state == .disconnected && store.isRemembering && audio.isConnected
+        return isReconnecting ? t.connecting : store.statusText
+    }
+
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(store.name).font(.headline)
-                Text(store.statusText).font(.caption).foregroundStyle(.secondary)
+                Text(status).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             #if DEBUG

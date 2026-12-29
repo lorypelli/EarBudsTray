@@ -1,4 +1,3 @@
-import IOBluetooth
 import ServiceManagement
 import SwiftUI
 
@@ -41,42 +40,22 @@ struct PanelFooter: View {
 
 struct ConnectionButton: View {
     @Environment(EarbudsStore.self) private var store
-    @State private var isBusy = false
+    @Environment(AudioConnection.self) private var audio
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let isConnected = isDeviceConnected()
-            Button(isConnected ? t.disconnect : t.connect) {
-                setConnection(open: !isConnected)
-            }
-            .controlSize(.small)
-            .disabled(!store.isReady || isBusy)
+        Button(title) {
+            audio.request(open: !audio.isConnected)
         }
+        .controlSize(.small)
+        .disabled((!store.isReady && !audio.isConnected) || audio.target != nil)
+        .onAppear { audio.refresh() }
     }
 
-    private func isDeviceConnected() -> Bool {
-        let device = store.address.flatMap { IOBluetoothDevice(addressString: $0) }
-        return device?.isConnected() == true
-    }
-
-    private func setConnection(open: Bool) {
-        guard let address = store.address else { return }
-        isBusy = true
-        Task {
-            let status = await Task.detached {
-                let device = IOBluetoothDevice(addressString: address)
-                return open ? device?.openConnection() : device?.closeConnection()
-            }.value
-            let deadline = ContinuousClock.now + .seconds(10)
-            while status == kIOReturnSuccess && isDeviceConnected() != open
-                && ContinuousClock.now < deadline
-            {
-                try? await Task.sleep(for: .milliseconds(200))
-            }
-            isBusy = false
-            let failure = open ? t.connectionFailed : t.disconnectFailed
-            store.report(status == kIOReturnSuccess ? nil : failure)
+    private var title: String {
+        if audio.target == true {
+            return t.connecting
         }
+        return audio.isConnected ? t.disconnect : t.connect
     }
 }
 

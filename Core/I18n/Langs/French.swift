@@ -75,6 +75,7 @@ nonisolated extension Strings {
         allowInSettings: "Autoriser dans Réglages",
         launchAtLoginFailed: { "Échec de l’ouverture avec la session : \($0)" },
         disconnectFailed: "Échec de la déconnexion",
+        audioUnreachable: "Audio non connecté : vérifiez qu’ils ne sont pas utilisés ailleurs",
         gesture: "Geste",
         audioPreset: "Préréglage audio",
         bass: "Graves",

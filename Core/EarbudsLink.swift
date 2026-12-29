@@ -28,6 +28,9 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     private static let output = CBUUID(string: "AE02")
     private static let vendor: [UInt8] = [0xD6, 0x05]
     private static let key = "earbuds"
+    private static let handshakeTimeout = Duration.seconds(5)
+    private static let retryDelay = Duration.seconds(3)
+    private static let failureDisplay = Duration.seconds(8)
 
     private lazy var central = CBCentralManager(delegate: self, queue: .main)
     private var peripheral: CBPeripheral?
@@ -55,19 +58,19 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     }
 
     func connectIfNeeded() {
-        let isExpired = startedAt.duration(to: .now) > .seconds(8)
+        let elapsed = startedAt.duration(to: .now)
         if let peripheral {
             let isWaiting = rememberedID != nil && peripheral.state != .connected
             if phase == .open && peripheral.state != .connected {
                 close(.disconnected)
-            } else if isExpired && isWaiting {
+            } else if isWaiting && elapsed > Self.failureDisplay {
                 clearFailure()
-            } else if isExpired && !isWaiting && phase != .open {
+            } else if !isWaiting && phase != .open && elapsed > Self.handshakeTimeout {
                 close(.failed(t.notResponding))
             }
             return
         }
-        guard central.state == .poweredOn else { return }
+        guard central.state == .poweredOn, !hasFailed || elapsed > Self.retryDelay else { return }
         let known =
             if let id = rememberedID {
                 central.retrievePeripherals(withIdentifiers: [id])
@@ -77,10 +80,14 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         if let first = known.first {
             connect(first)
         } else {
-            if isExpired {
+            if elapsed > Self.failureDisplay {
                 clearFailure()
             }
-            scan()
+            if !central.isScanning {
+                central.scanForPeripherals(
+                    withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true]
+                )
+            }
         }
     }
 
@@ -147,7 +154,11 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-        for service in peripheral.services ?? [] {
+        guard error == nil, let services = peripheral.services, !services.isEmpty else {
+            fail(peripheral)
+            return
+        }
+        for service in services {
             peripheral.discoverCharacteristics([Self.input, Self.output], for: service)
         }
     }
@@ -156,15 +167,22 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         _ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?
     ) {
         writer = service.characteristics?.first { $0.uuid == Self.input }
-        if let notifier = service.characteristics?.first(where: { $0.uuid == Self.output }) {
-            peripheral.setNotifyValue(true, for: notifier)
+        let notifier = service.characteristics?.first { $0.uuid == Self.output }
+        guard error == nil, writer != nil, let notifier else {
+            fail(peripheral)
+            return
         }
+        peripheral.setNotifyValue(true, for: notifier)
     }
 
     func peripheral(
         _ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic,
         error: Error?
     ) {
+        guard error == nil else {
+            fail(peripheral)
+            return
+        }
         phase = .deviceAnswer
         buffer = []
         challenge = SymmetricKey(size: .bits128).withUnsafeBytes { [UInt8]($0) }
@@ -185,11 +203,9 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         onStateChange?(.disconnected, nil)
     }
 
-    private func scan() {
-        central.scanForPeripherals(withServices: nil)
-        Task {
-            try? await Task.sleep(for: .seconds(1))
-            central.stopScan()
+    private func fail(_ failed: CBPeripheral) {
+        if failed == peripheral {
+            close(.failed(t.notResponding))
         }
     }
 
