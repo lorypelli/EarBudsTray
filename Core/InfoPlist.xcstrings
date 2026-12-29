@@ -62,13 +62,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EarBudsTray 使用蓝牙连接您的耳机、显示电量并更改设置。"
+            "value" : "EarBudsTray 使用蓝牙连接你的耳机、显示电量并更改设置。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EarBudsTray 使用蓝牙连接您的耳机、显示电量并更改设置。"
+            "value" : "EarBudsTray 使用蓝牙连接你的耳机、显示电量并更改设置。"
           }
         },
         "en" : {

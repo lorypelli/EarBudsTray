@@ -53,7 +53,7 @@ struct MenuView: View {
         }
         .minimumScaleFactor(0.7)
         .padding()
-        .frame(width: 376)
+        .frame(width: 392)
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { store.refresh() }
     }

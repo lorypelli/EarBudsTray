@@ -34,7 +34,7 @@ struct BatteryTile: View {
                     if battery?.isStale == true {
                         Image(systemName: "clock")
                     }
-                    Text(battery.map { "\($0.level.formatted())%" } ?? "—").monospacedDigit()
+                    Text(battery.map { percentage($0.level) } ?? "—").monospacedDigit()
                 }
             }
             .foregroundStyle(battery?.isStale == true ? .secondary : .primary)

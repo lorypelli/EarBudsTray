@@ -3,6 +3,7 @@ import Foundation
 nonisolated struct Strings: Sendable {
     let cancel: String
     let quit: String
+    let quitRelease: String
     let restart: String
     let restore: String
     let custom: String
@@ -102,6 +103,9 @@ nonisolated struct Strings: Sendable {
     let sweepDescription: String
     let testDescription: String
     let wearEarbuds: String
+    let decibels: String
+    let hertz: String
+    let kilohertz: String
     let findDescription: String
 }
 
@@ -113,3 +117,7 @@ nonisolated let t: Strings =
     [
         "it": .it, "de": .de, "es": .es, "fr": .fr, "ja": .ja, "pt": .pt, "ru": .ru, "zh": .zh,
     ][language] ?? .en
+
+nonisolated func percentage(_ level: Double) -> String {
+    (level / 100).formatted(.percent.locale(Locale(identifier: language)))
+}

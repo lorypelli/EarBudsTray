@@ -24,7 +24,7 @@ struct AudioView: View {
                 ForEach(Array(zip(store.frequencies, store.gains.indices)), id: \.1) {
                     frequency, index in
                     row(
-                        label(frequency), value: $store.gains[index], unit: " dB",
+                        label(frequency), value: $store.gains[index], unit: " \(t.decibels)",
                         save: store.saveGains)
                 }
                 Color.clear
@@ -88,7 +88,7 @@ struct AudioView: View {
 
     private func label(_ frequency: Int) -> String {
         frequency < 1000
-            ? "\(frequency) Hz"
-            : "\((Double(frequency) / 1000).formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: language)))) kHz"
+            ? "\(frequency) \(t.hertz)"
+            : "\((Double(frequency) / 1000).formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: language)))) \(t.kilohertz)"
     }
 }

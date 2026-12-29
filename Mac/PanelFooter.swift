@@ -84,7 +84,7 @@ struct QuitReleaseButton: View {
     @State private var releases: [NSRunningApplication] = []
 
     var body: some View {
-        Button("Quit release") {
+        Button(t.quitRelease) {
             for app in releases {
                 app.terminate()
             }

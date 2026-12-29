@@ -28,7 +28,8 @@ final class BatteryAlerts: NSObject, UNUserNotificationCenterDelegate {
         notified[part] = threshold
         let content = UNMutableNotificationContent()
         content.title = t.lowBattery
-        content.body = "\(part): \(t.remaining(battery.level.formatted()))"
+        content.subtitle = part
+        content.body = t.remaining(percentage(battery.level))
         content.sound = .default
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: part, content: content, trigger: nil))
