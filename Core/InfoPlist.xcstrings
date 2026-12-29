@@ -1,15 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTray"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
     "NSBluetoothAlwaysUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "EarBudsTray usa il Bluetooth per connettersi agli auricolari, mostrarne la batteria e modificarne le impostazioni."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +33,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "EarBudsTray utilise le Bluetooth pour se connecter à vos écouteurs, afficher leur batterie et modifier leurs réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTray usa il Bluetooth per connettersi agli auricolari, mostrarne la batteria e modificarne le impostazioni."
           }
         },
         "ja" : {
@@ -56,6 +69,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "EarBudsTray 使用蓝牙连接您的耳机、显示电量并更改设置。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTray uses Bluetooth to connect to your earbuds, show their battery and change their settings."
           }
         }
       }
