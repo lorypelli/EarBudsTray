@@ -42,7 +42,7 @@ final class EarbudsStore {
     @ObservationIgnored private var dropTimer: Task<Void, Never>?
     @ObservationIgnored private var advRequest: UInt8?
     @ObservationIgnored private var skippedEcho: [UInt8]?
-    @ObservationIgnored private var address: String?
+    @ObservationIgnored private(set) var address: String?
     @ObservationIgnored private var appliedSystem: [UInt8: Attribute] = [:]
 
     init() {

@@ -1,3 +1,4 @@
+import IOBluetooth
 import ServiceManagement
 import SwiftUI
 
@@ -34,6 +35,47 @@ struct PanelFooter: View {
 
     private func refresh() {
         loginStatus = SMAppService.mainApp.status
+    }
+}
+
+struct ConnectionButton: View {
+    @Environment(EarbudsStore.self) private var store
+    @State private var isBusy = false
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let isConnected = isDeviceConnected()
+            Button(isConnected ? "Disconnect" : "Connect") {
+                setConnection(open: !isConnected)
+            }
+            .controlSize(.small)
+            .disabled(!store.isReady || isBusy)
+        }
+    }
+
+    private func isDeviceConnected() -> Bool {
+        let device = store.address.flatMap { IOBluetoothDevice(addressString: $0) }
+        return device?.isConnected() == true
+    }
+
+    private func setConnection(open: Bool) {
+        guard let address = store.address else { return }
+        isBusy = true
+        Task {
+            let status = await Task.detached {
+                let device = IOBluetoothDevice(addressString: address)
+                return open ? device?.openConnection() : device?.closeConnection()
+            }.value
+            let deadline = ContinuousClock.now + .seconds(10)
+            while status == kIOReturnSuccess && isDeviceConnected() != open
+                && ContinuousClock.now < deadline
+            {
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+            isBusy = false
+            let action = open ? "Connect" : "Disconnect"
+            store.report(status == kIOReturnSuccess ? nil : "\(action) failed")
+        }
     }
 }
 

@@ -65,6 +65,7 @@ struct MenuView: View {
                         .foregroundStyle(.orange)
                 }
             #endif
+            ConnectionButton()
             if store.isInCall {
                 CallBadge()
             }
