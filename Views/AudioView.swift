@@ -47,7 +47,8 @@ struct AudioView: View {
         .disabled(store.isLocked)
         ConfirmedButton(
             request: .restoreAudio, title: "Restore defaults", action: "Restore",
-            message: "Preset, bass, treble and game mode go back to their defaults.",
+            message:
+                "Preset, bass, treble and game mode go back to their defaults, and Custom is cleared.",
             perform: store.restoreAudioDefaults)
     }
 

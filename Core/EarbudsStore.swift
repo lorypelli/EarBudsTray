@@ -41,6 +41,7 @@ final class EarbudsStore {
     @ObservationIgnored private var rebootTimer: Task<Void, Never>?
     @ObservationIgnored private var dropTimer: Task<Void, Never>?
     @ObservationIgnored private var advRequest: UInt8?
+    @ObservationIgnored private var skippedEcho: [UInt8]?
     @ObservationIgnored private var address: String?
     @ObservationIgnored private var appliedSystem: [UInt8: Attribute] = [:]
 
@@ -113,6 +114,7 @@ final class EarbudsStore {
         guard let standard = presets.first(where: { $0.id == 0 }) else { return }
         bass = 0
         treble = 0
+        clearCustomPreset()
         sendSystem(equalizer(standard.id, standard.gains))
         sendSystem(bassAndTreble())
         if isGameMode {
@@ -195,6 +197,22 @@ final class EarbudsStore {
                 action()
             }
         }
+    }
+
+    private func clearCustomPreset() {
+        let flat = [Double](repeating: 0, count: gains.count)
+        let attribute = equalizer(EqualizerPreset.customID, flat)
+        guard link.send(Opcode.setSysInfo, [0xFF] + attribute.encoded) != nil else { return }
+        skippedEcho = attribute.data
+        if let index = presets.firstIndex(where: { $0.id == EqualizerPreset.customID }) {
+            presets[index].gains = flat
+        }
+    }
+
+    private func isSkippedEcho(_ attribute: Attribute) -> Bool {
+        guard attribute.type == 4, attribute.data == skippedEcho else { return false }
+        skippedEcho = nil
+        return true
     }
 
     private func equalizer(_ id: UInt8, _ values: [Double]) -> Attribute {
@@ -299,7 +317,8 @@ final class EarbudsStore {
             let isLatest = packet.sequence == advRequest
             Attribute.parse(packet.payload).filter { isLatest || $0.type == 0 }.forEach(applyAdv)
         case Opcode.getSysInfo, Opcode.updateSysInfo:
-            Attribute.parse(Array(packet.payload.dropFirst())).forEach(applySys)
+            let attributes = Attribute.parse(Array(packet.payload.dropFirst()))
+            attributes.filter { !isSkippedEcho($0) }.forEach(applySys)
         case Opcode.requestAdvOperation:
             requestAdvInfo()
         default:
