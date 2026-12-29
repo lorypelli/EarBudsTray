@@ -1,13 +1,19 @@
 import SwiftUI
 
 struct MenuView: View {
-    private enum Tab: String, CaseIterable {
-        case audio = "Audio"
-        case touch = "Touch"
-        case clean = "Clean"
-        case test = "Test"
-        case find = "Find"
-        case device = "Device"
+    private enum Tab: CaseIterable {
+        case audio, touch, clean, test, find, device
+
+        var title: String {
+            switch self {
+            case .audio: t.audio
+            case .touch: t.touch
+            case .clean: t.clean
+            case .test: t.test
+            case .find: t.find
+            case .device: t.device
+            }
+        }
     }
 
     @Environment(EarbudsStore.self) private var store
@@ -17,17 +23,18 @@ struct MenuView: View {
         VStack(alignment: .leading, spacing: 14) {
             header
             if let action = store.rebooting {
-                ProgressView(action == .restart ? "Restarting…" : "Powering off…")
+                ProgressView(action == .restart ? t.restarting : t.poweringOff)
                     .frame(maxWidth: .infinity)
             } else if store.isReady {
                 BatteryRow()
-                Picker("Section", selection: $tab) {
+                Picker(t.section, selection: $tab) {
                     ForEach(Tab.allCases, id: \.self) { tab in
-                        Text(tab.rawValue).tag(tab)
+                        Text(tab.title).tag(tab)
                     }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+                .controlSize(.small)
                 .disabled(store.isLocked)
                 .onChange(of: tab) { store.report(nil) }
                 section
@@ -44,6 +51,7 @@ struct MenuView: View {
             }
             PanelFooter()
         }
+        .minimumScaleFactor(0.7)
         .padding()
         .frame(width: 376)
         .fixedSize(horizontal: false, vertical: true)
@@ -70,6 +78,7 @@ struct MenuView: View {
                 CallBadge()
             }
         }
+        .lineLimit(1)
     }
 
     @ViewBuilder

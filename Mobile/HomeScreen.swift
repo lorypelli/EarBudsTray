@@ -6,13 +6,13 @@ struct HomeScreen: View {
     var body: some View {
         Screen(title: store.name, needsEarbuds: false) {
             Section {
-                LabeledContent("Status", value: store.statusText)
+                LabeledContent(t.status, value: store.statusText)
                 if store.isInCall {
                     CallBadge()
                 }
             }
             if store.isReady || store.left != nil || store.right != nil || store.charger != nil {
-                Section("Battery") {
+                Section(t.battery) {
                     BatteryRow()
                 }
             }

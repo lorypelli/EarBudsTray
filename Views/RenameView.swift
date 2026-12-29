@@ -8,18 +8,16 @@ struct RenameView: View {
 
     var body: some View {
         HStack {
-            TextField("New name", text: $name)
+            TextField(t.newName, text: $name)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit(rename)
-            Button("Rename", action: rename)
+            Button(t.rename, action: rename)
                 .disabled(!isNameValid)
         }
         .disabled(store.isLocked)
-        Text(
-            "Up to \(Self.maximumNameLength) bytes (accented letters and emoji use more). The system may show the old name until you reconnect."
-        )
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        Text(t.renameHint(Self.maximumNameLength))
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 
     private var trimmedName: String {

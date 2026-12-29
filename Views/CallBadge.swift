@@ -10,7 +10,7 @@ struct CallBadge: View {
                         .truncatingRemainder(dividingBy: 1.2) / 1.2)
             }
             .foregroundStyle(.green)
-            Text("In call")
+            Text(t.inCall)
         }
         .font(.caption.weight(.semibold))
         .padding(.horizontal, 10)

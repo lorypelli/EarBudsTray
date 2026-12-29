@@ -18,6 +18,7 @@ targets:
             path: Info.plist
             properties:
                 UIBackgroundModes: [bluetooth-central]
+                CFBundleLocalizations: [en, it, de, es, fr, ja, pt, ru, zh-Hans, zh-Hant]
         settings:
             base:
                 SWIFT_VERSION: "6.0"

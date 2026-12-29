@@ -4,11 +4,11 @@ struct ToolsScreen: View {
     @Environment(EarbudsStore.self) private var store
 
     var body: some View {
-        Screen(title: "Tools") {
+        Screen(title: t.tools) {
             Section {
-                tool("Clean", "drop") { CleanView() }
-                tool("Test", "waveform") { TestView() }
-                tool("Find", "magnifyingglass") { FindView() }
+                tool(t.clean, "drop") { CleanView() }
+                tool(t.test, "waveform") { TestView() }
+                tool(t.find, "magnifyingglass") { FindView() }
             }
             .buttonStyle(.automatic)
         }

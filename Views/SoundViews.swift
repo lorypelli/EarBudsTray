@@ -10,16 +10,12 @@ struct CleanView: View {
             } stop: {
                 store.stopTone()
             }
-            Text(
-                isCleaning
-                    ? "Cleaning…"
-                    : "A 30-second low tone that helps push water and loose dust out of the speakers."
-            )
-            .font(.caption)
-            Text("Turn up the volume for the best result.")
+            Text(isCleaning ? t.cleaning : t.cleanDescription)
+                .font(.caption)
+            Text(t.turnUpVolume)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Text("For earwax, brush the mesh gently with a dry soft brush.")
+            Text(t.earwaxHint)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -37,17 +33,17 @@ struct TestView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Group {
-                    Button("Left / Right") { store.play(.sides) }
-                    Button("Sweep") { store.play(.sweep) }
+                    Button("\(t.left) / \(t.right)") { store.play(.sides) }
+                    Button(t.sweep) { store.play(.sweep) }
                 }
                 .disabled(store.isLocked)
                 Spacer()
-                Button("Stop") { store.stopTone() }
+                Button(t.stop) { store.stopTone() }
                     .disabled(store.tone != .sides && store.tone != .sweep)
             }
             Text(description)
                 .font(.caption)
-            Text("Wear the earbuds and start at a low volume.")
+            Text(t.wearEarbuds)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -55,9 +51,9 @@ struct TestView: View {
 
     private var description: String {
         switch store.tone {
-        case .sides: "One beep: left. Two beeps: right."
-        case .sweep: "From low to high, 20 Hz to 20 kHz."
-        default: "Check both sides or listen across all frequencies."
+        case .sides: t.sidesDescription
+        case .sweep: t.sweepDescription
+        default: t.testDescription
         }
     }
 }
@@ -70,7 +66,7 @@ struct FindView: View {
             TargetButtons(
                 isActive: store.ringing != nil, start: store.ring,
                 stop: store.stopRinging)
-            Text("Makes the earbuds play a loud sound.")
+            Text(t.findDescription)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -86,18 +82,18 @@ struct TargetButtons: View {
     var body: some View {
         HStack {
             Group {
-                Button("Both") { store.pending = .play(.both) }
-                Button("Left") { store.pending = .play(.left) }
-                Button("Right") { store.pending = .play(.right) }
+                Button(t.both) { store.pending = .play(.both) }
+                Button(t.left) { store.pending = .play(.left) }
+                Button(t.right) { store.pending = .play(.right) }
             }
             .disabled(store.isLocked)
             Spacer()
-            Button("Stop", action: stop)
+            Button(t.stop, action: stop)
                 .disabled(!isActive)
         }
         if case .play(let target) = store.pending {
             Confirmation(
-                message: "Remove the earbuds from your ears before continuing.", action: "Play"
+                message: t.removeBeforePlaying, action: t.play
             ) {
                 start(target)
                 store.pending = nil

@@ -9,7 +9,7 @@ struct Screen<Content: View>: View {
     var body: some View {
         Group {
             if let action = store.rebooting {
-                ProgressView(action == .restart ? "Restarting…" : "Powering off…")
+                ProgressView(action == .restart ? t.restarting : t.poweringOff)
             } else if needsEarbuds && !store.isReady {
                 ContentUnavailableView(store.statusText, systemImage: "earbuds")
             } else {

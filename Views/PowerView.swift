@@ -5,16 +5,14 @@ struct PowerView: View {
 
     var body: some View {
         HStack {
-            Button("Restart") { store.pending = .power(.restart) }
-            Button("Power off") { store.pending = .power(.powerOff) }
+            Button(t.restart) { store.pending = .power(.restart) }
+            Button(t.powerOff) { store.pending = .power(.powerOff) }
         }
         .disabled(store.isLocked)
         if case .power(let action) = store.pending {
             Confirmation(
-                message: action == .restart
-                    ? "The earbuds will disconnect and restart."
-                    : "You may need the case to turn the earbuds on again.",
-                action: action == .restart ? "Restart" : "Power off"
+                message: action == .restart ? t.restartMessage : t.powerOffMessage,
+                action: action == .restart ? t.restart : t.powerOff
             ) {
                 store.reboot(action)
                 store.pending = nil

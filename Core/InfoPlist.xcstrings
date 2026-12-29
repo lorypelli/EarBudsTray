@@ -1,0 +1,65 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSBluetoothAlwaysUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTray usa il Bluetooth per connettersi agli auricolari, mostrarne la batteria e modificarne le impostazioni."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTray verwendet Bluetooth, um sich mit deinen Ohrhörern zu verbinden, ihren Akkustand anzuzeigen und ihre Einstellungen zu ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTray usa Bluetooth para conectarse a tus auriculares, mostrar su batería y cambiar sus ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTray utilise le Bluetooth pour se connecter à vos écouteurs, afficher leur batterie et modifier leurs réglages."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTrayはBluetoothを使ってイヤホンに接続し、バッテリーの表示や設定の変更を行います。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O EarBudsTray usa o Bluetooth para se conectar aos seus fones, mostrar a bateria e alterar os ajustes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTray использует Bluetooth, чтобы подключаться к наушникам, показывать их заряд и менять настройки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTray 使用蓝牙连接您的耳机、显示电量并更改设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EarBudsTray 使用蓝牙连接您的耳机、显示电量并更改设置。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

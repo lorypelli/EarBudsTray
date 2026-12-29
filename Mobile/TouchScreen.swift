@@ -4,11 +4,11 @@ struct TouchScreen: View {
     @Environment(EarbudsStore.self) private var store
 
     var body: some View {
-        Screen(title: "Touch") {
+        Screen(title: t.touch) {
             ForEach(store.gestures) { gesture in
                 Section(gesture.actionName) {
-                    picker("Left", gesture)
-                    picker("Right", Gesture(side: 2, action: gesture.action))
+                    picker(t.left, gesture)
+                    picker(t.right, Gesture(side: 2, action: gesture.action))
                 }
                 .disabled(store.isLocked)
             }

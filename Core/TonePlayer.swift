@@ -4,7 +4,7 @@ enum ToneError: LocalizedError {
     case outputNotFound
 
     var errorDescription: String? {
-        "earbuds audio output not found"
+        t.outputNotFound
     }
 }
 

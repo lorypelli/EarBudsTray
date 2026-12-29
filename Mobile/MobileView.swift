@@ -10,22 +10,23 @@ struct MobileView: View {
 
     var body: some View {
         TabView(selection: $page) {
-            Tab("Home", systemImage: "house", value: .home) {
+            Tab(t.home, systemImage: "house", value: .home) {
                 NavigationStack { HomeScreen() }
             }
-            Tab("Audio", systemImage: "slider.vertical.3", value: .audio) {
+            Tab(t.audio, systemImage: "slider.vertical.3", value: .audio) {
                 NavigationStack { AudioScreen() }
             }
-            Tab("Touch", systemImage: "hand.tap", value: .touch) {
+            Tab(t.touch, systemImage: "hand.tap", value: .touch) {
                 NavigationStack { TouchScreen() }
             }
-            Tab("Tools", systemImage: "wrench.and.screwdriver", value: .tools) {
+            Tab(t.tools, systemImage: "wrench.and.screwdriver", value: .tools) {
                 NavigationStack { ToolsScreen() }
             }
-            Tab("Device", systemImage: "gearshape", value: .device) {
+            Tab(t.device, systemImage: "gearshape", value: .device) {
                 NavigationStack { DeviceScreen() }
             }
         }
+        .minimumScaleFactor(0.7)
         .onChange(of: page) { store.leaveScreen() }
         .onAppear { store.refresh() }
     }

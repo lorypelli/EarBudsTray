@@ -10,17 +10,18 @@ struct PanelFooter: View {
         Divider()
         HStack {
             Toggle(
-                "Launch at login",
+                t.launchAtLogin,
                 isOn: Binding(get: { loginStatus == .enabled }, set: { setLaunchAtLogin($0) })
             )
-            if loginStatus == .requiresApproval {
-                Button("Allow in Settings…") { SMAppService.openSystemSettingsLoginItems() }
-                    .controlSize(.small)
-            }
             Spacer()
-            Button("Quit") { NSApp.terminate(nil) }
+            Button(t.quit) { NSApp.terminate(nil) }
         }
+        .lineLimit(1)
         .onAppear { refresh() }
+        if loginStatus == .requiresApproval {
+            Button(t.allowInSettings) { SMAppService.openSystemSettingsLoginItems() }
+                .controlSize(.small)
+        }
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {
@@ -28,7 +29,7 @@ struct PanelFooter: View {
             try enabled ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
             store.report(nil)
         } catch {
-            store.report("Launch at login failed: \(error.localizedDescription)")
+            store.report(t.launchAtLoginFailed(error.localizedDescription))
         }
         refresh()
     }
@@ -45,7 +46,7 @@ struct ConnectionButton: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let isConnected = isDeviceConnected()
-            Button(isConnected ? "Disconnect" : "Connect") {
+            Button(isConnected ? t.disconnect : t.connect) {
                 setConnection(open: !isConnected)
             }
             .controlSize(.small)
@@ -73,8 +74,8 @@ struct ConnectionButton: View {
                 try? await Task.sleep(for: .milliseconds(200))
             }
             isBusy = false
-            let action = open ? "Connect" : "Disconnect"
-            store.report(status == kIOReturnSuccess ? nil : "\(action) failed")
+            let failure = open ? t.connectionFailed : t.disconnectFailed
+            store.report(status == kIOReturnSuccess ? nil : failure)
         }
     }
 }

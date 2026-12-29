@@ -7,10 +7,10 @@ struct AudioView: View {
         @Bindable var store = store
         Group {
             HStack {
-                Text("Audio preset")
+                Text(t.audioPreset)
                 Spacer()
                 Picker(
-                    "Audio preset",
+                    t.audioPreset,
                     selection: Binding(get: { store.presetID }, set: { store.selectPreset($0) })
                 ) {
                     ForEach(store.presets) { preset in
@@ -30,14 +30,14 @@ struct AudioView: View {
                 Color.clear
                     .frame(height: 2)
                     .gridCellUnsizedAxes(.horizontal)
-                row("Bass", value: $store.bass, save: store.saveBassAndTreble)
-                row("Treble", value: $store.treble, save: store.saveBassAndTreble)
+                row(t.bass, value: $store.bass, save: store.saveBassAndTreble)
+                row(t.treble, value: $store.treble, save: store.saveBassAndTreble)
             }
             HStack {
-                Text("Game mode (low latency)")
+                Text(t.gameMode)
                 Spacer()
                 Toggle(
-                    "Game mode (low latency)",
+                    t.gameMode,
                     isOn: Binding(get: { store.isGameMode }, set: { store.setGameMode($0) })
                 )
                 .labelsHidden()
@@ -46,9 +46,8 @@ struct AudioView: View {
         }
         .disabled(store.isLocked)
         ConfirmedButton(
-            request: .restoreAudio, title: "Restore defaults", action: "Restore",
-            message:
-                "Preset, bass, treble and game mode go back to their defaults, and Custom is cleared.",
+            request: .restoreAudio, title: t.restoreDefaults, action: t.restore,
+            message: t.audioRestoreMessage,
             perform: store.restoreAudioDefaults)
     }
 
@@ -90,6 +89,6 @@ struct AudioView: View {
     private func label(_ frequency: Int) -> String {
         frequency < 1000
             ? "\(frequency) Hz"
-            : "\((Double(frequency) / 1000).formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "en_US")))) kHz"
+            : "\((Double(frequency) / 1000).formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: language)))) kHz"
     }
 }

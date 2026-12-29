@@ -12,7 +12,7 @@ struct Confirmation: View {
                 .font(.caption)
             HStack {
                 Spacer()
-                Button("Cancel", action: cancel)
+                Button(t.cancel, action: cancel)
                 Button(action, action: confirm)
                     .buttonStyle(.borderedProminent)
             }
@@ -53,8 +53,8 @@ struct ForgetButton: View {
 
     var body: some View {
         ConfirmedButton(
-            request: .forget, title: "Change earbuds", action: "Change",
-            message: "The app will connect to the first earbuds it finds.",
+            request: .forget, title: t.changeEarbuds, action: t.change,
+            message: t.changeEarbudsMessage,
             perform: store.forgetEarbuds)
     }
 }

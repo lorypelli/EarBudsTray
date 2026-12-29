@@ -5,8 +5,8 @@ struct RestoreTouchButton: View {
 
     var body: some View {
         ConfirmedButton(
-            request: .restoreTouch, title: "Restore defaults", action: "Restore",
-            message: "All gestures go back to their defaults.",
+            request: .restoreTouch, title: t.restoreDefaults, action: t.restore,
+            message: t.touchRestoreMessage,
             perform: store.restoreTouchDefaults)
     }
 }

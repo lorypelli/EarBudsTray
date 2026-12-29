@@ -4,19 +4,22 @@ struct TouchView: View {
     @Environment(EarbudsStore.self) private var store
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 8) {
-            GridRow {
-                Text("Gesture")
-                Text("Left")
-                Text("Right")
+        VStack(alignment: .leading, spacing: 10) {
+            columns {
+                Text(t.left)
+            } right: {
+                Text(t.right)
             }
             .font(.caption)
             .foregroundStyle(.secondary)
             ForEach(store.gestures) { gesture in
-                GridRow {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(gesture.actionName).font(.caption)
-                    picker(gesture)
-                    picker(Gesture(side: 2, action: gesture.action))
+                    columns {
+                        picker(gesture)
+                    } right: {
+                        picker(Gesture(side: 2, action: gesture.action))
+                    }
                 }
             }
         }
@@ -24,9 +27,18 @@ struct TouchView: View {
         RestoreTouchButton()
     }
 
+    private func columns(
+        @ViewBuilder left: () -> some View, @ViewBuilder right: () -> some View
+    ) -> some View {
+        HStack(spacing: 8) {
+            left().frame(maxWidth: .infinity, alignment: .leading)
+            right().frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     private func picker(_ gesture: Gesture) -> some View {
         Picker(
-            "\(gesture.side == 1 ? "Left" : "Right") \(gesture.actionName)",
+            "\(gesture.side == 1 ? t.left : t.right) \(gesture.actionName)",
             selection: Binding(
                 get: { store.touchFunctions[gesture] ?? 0 },
                 set: { store.setTouchFunction($0, for: gesture) }
@@ -39,7 +51,6 @@ struct TouchView: View {
         .labelsHidden()
         .controlSize(.small)
         .flexibleSizing()
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

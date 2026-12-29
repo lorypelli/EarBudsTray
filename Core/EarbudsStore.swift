@@ -4,7 +4,7 @@ import Observation
 @Observable
 final class EarbudsStore {
     private(set) var state = LinkState.disconnected
-    private(set) var name = "Earbuds" {
+    private(set) var name = t.earbuds {
         didSet { link.remember(name) }
     }
     private(set) var left: Battery?
@@ -77,9 +77,9 @@ final class EarbudsStore {
 
     var statusText: String {
         switch state {
-        case .disconnected: "Earbuds not connected"
-        case .connecting: "Connecting…"
-        case .ready: "Connected"
+        case .disconnected: t.earbudsNotConnected
+        case .connecting: t.connecting
+        case .ready: t.connected
         case .failed(let reason): reason
         }
     }
@@ -98,7 +98,7 @@ final class EarbudsStore {
         dropTimer?.cancel()
         apply(.disconnected, nil)
         isRemembering = false
-        name = "Earbuds"
+        name = t.earbuds
         left = nil
         right = nil
         charger = nil
@@ -160,7 +160,7 @@ final class EarbudsStore {
             message = nil
         } catch {
             tonePlayer.releaseOutput()
-            message = "Playback failed: \(error.localizedDescription)"
+            message = t.playbackFailed(error.localizedDescription)
             return
         }
         tone = newTone
@@ -304,7 +304,7 @@ final class EarbudsStore {
         let result = packet.opcode == Opcode.setAdvInfo ? packet.payload.first ?? 0 : 0
         let code = max(packet.status, result)
         if code != 0 {
-            message = "The earbuds rejected the command (code \(code))"
+            message = t.commandRejected(code)
             if packet.opcode == Opcode.setSysInfo {
                 requestSysInfo()
             }
@@ -346,9 +346,9 @@ final class EarbudsStore {
         left = Battery(bytes[0]) ?? left?.stale
         right = Battery(bytes[1]) ?? right?.stale
         charger = Battery(bytes[2]) ?? charger?.stale
-        alerts.check("Left earbud", left)
-        alerts.check("Right earbud", right)
-        alerts.check("Case", charger)
+        alerts.check(t.leftEarbud, left)
+        alerts.check(t.rightEarbud, right)
+        alerts.check(t.chargingCase, charger)
     }
 
     private func applyAdv(_ attribute: Attribute) {

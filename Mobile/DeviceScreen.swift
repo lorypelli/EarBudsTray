@@ -2,11 +2,11 @@ import SwiftUI
 
 struct DeviceScreen: View {
     var body: some View {
-        Screen(title: "Device") {
-            Section("Name") {
+        Screen(title: t.device) {
+            Section(t.name) {
                 RenameView()
             }
-            Section("Power") {
+            Section(t.power) {
                 PowerView()
             }
             Section {

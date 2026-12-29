@@ -42,9 +42,9 @@ struct MenuStatus: View {
                 }
             }
             .frame(width: 24)
-            column("L", left)
-            column("R", right)
-            column("C", charger)
+            column(t.leftInitial, left)
+            column(t.rightInitial, right)
+            column(t.caseInitial, charger)
         }
         .fixedSize()
         .frame(height: 22)

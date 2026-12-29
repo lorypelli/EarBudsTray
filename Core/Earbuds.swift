@@ -22,8 +22,8 @@ nonisolated struct EqualizerPreset: Identifiable, Equatable {
     var gains: [Double]
 
     var name: String {
-        let names = ["Standard", "Rock", "Pop", "Classical", "Jazz", "Country", "Custom"]
-        return id < names.count ? names[Int(id)] : "Preset \(id)"
+        let names = [t.standard, t.rock, t.pop, t.classical, t.jazz, t.country, t.custom]
+        return id < names.count ? names[Int(id)] : t.preset(Int(id))
     }
 
     static let customID: UInt8 = 6
@@ -33,16 +33,19 @@ nonisolated struct Gesture: Identifiable, Hashable {
     let side: UInt8
     let action: UInt8
 
-    static let functions: KeyValuePairs<UInt8, String> = [
-        0: "None", 2: "Assistant", 3: "Previous", 4: "Next", 5: "Play / Pause", 9: "Volume up",
-        10: "Volume down",
-    ]
+    static var functions: KeyValuePairs<UInt8, String> {
+        [
+            0: t.none, 2: t.assistant, 3: t.previous, 4: t.next, 5: t.playPause, 9: t.volumeUp,
+            10: t.volumeDown,
+        ]
+    }
 
     var id: Self { self }
 
     var actionName: String {
-        let names = ["Single tap", "Double tap", "Triple tap", "Long press"]
-        return 1...names.count ~= Int(action) ? names[Int(action) - 1] : "Gesture \(action)"
+        let names = [t.singleTap, t.doubleTap, t.tripleTap, t.longPress]
+        return 1...names.count ~= Int(action)
+            ? names[Int(action) - 1] : t.otherGesture(Int(action))
     }
 }
 

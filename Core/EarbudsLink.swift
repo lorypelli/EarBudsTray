@@ -63,7 +63,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
             } else if isExpired && isWaiting {
                 clearFailure()
             } else if isExpired && !isWaiting && phase != .open {
-                close(.failed("The earbuds are not responding"))
+                close(.failed(t.notResponding))
             }
             return
         }
@@ -107,8 +107,8 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         case .poweredOn:
             close(.disconnected)
             connectIfNeeded()
-        case .poweredOff: close(.failed("Bluetooth is off"))
-        case .unauthorized: close(.failed("Bluetooth access is not allowed"))
+        case .poweredOff: close(.failed(t.bluetoothOff))
+        case .unauthorized: close(.failed(t.bluetoothNotAllowed))
         default: close(.disconnected)
         }
     }
@@ -134,7 +134,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     func centralManager(
         _ central: CBCentralManager, didFailToConnect failed: CBPeripheral, error: Error?
     ) {
-        close(.failed("Connection failed"))
+        close(.failed(t.connectionFailed))
     }
 
     func centralManager(
@@ -231,7 +231,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         case .deviceAnswer:
             guard let answer = take(17) else { return }
             guard answer == [0x01] + JieliAuth.encrypt(challenge) else {
-                close(.failed("Authentication rejected"))
+                close(.failed(t.authenticationRejected))
                 return
             }
             phase = .deviceChallenge
@@ -243,7 +243,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         case .deviceConfirmation:
             guard let confirmation = take(5) else { return }
             guard confirmation == Self.pass else {
-                close(.failed("Authentication rejected"))
+                close(.failed(t.authenticationRejected))
                 return
             }
             phase = .open

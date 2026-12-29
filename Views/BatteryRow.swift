@@ -5,9 +5,9 @@ struct BatteryRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            BatteryTile(title: "Left", symbol: earbud("left"), battery: store.left)
-            BatteryTile(title: "Right", symbol: earbud("right"), battery: store.right)
-            BatteryTile(title: "Case", symbol: "earbuds.case", battery: store.charger)
+            BatteryTile(title: t.left, symbol: earbud("left"), battery: store.left)
+            BatteryTile(title: t.right, symbol: earbud("right"), battery: store.right)
+            BatteryTile(title: t.chargingCase, symbol: "earbuds.case", battery: store.charger)
         }
     }
 
@@ -53,15 +53,16 @@ struct BatteryTile: View {
                 }
             Text(status).font(.caption2).foregroundStyle(.secondary)
         }
+        .lineLimit(1)
         .frame(maxWidth: .infinity)
     }
 
     private var status: String {
-        guard let battery else { return "Not detected" }
+        guard let battery else { return t.notDetected }
         if battery.isStale {
-            return "Last known"
+            return t.lastKnown
         }
-        return battery.isCharging ? "Charging" : " "
+        return battery.isCharging ? t.charging : " "
     }
 
     private var color: Color {
