@@ -7,68 +7,98 @@ final class AudioConnection: NSObject {
 
     private(set) var isConnected = false
     private(set) var target: Bool?
+    private(set) var countdown: Int?
     private(set) var failure: String?
+    private(set) var address: String?
+    private(set) var isSettling = false
 
     @ObservationIgnored private let store: EarbudsStore
-    @ObservationIgnored private var address: String?
-    @ObservationIgnored private var hasTried = false
-    @ObservationIgnored private var automaticAttempt: Task<Void, Never>?
+    @ObservationIgnored private var isHeld = false
+    @ObservationIgnored private var pendingAttempt: Task<Void, Never>?
     @ObservationIgnored private var awayTimer: Task<Void, Never>?
+    @ObservationIgnored private var settleTimer: Task<Void, Never>?
 
     init(store: EarbudsStore) {
         self.store = store
         super.init()
-        store.onEarbudsAppear = { [weak self] in self?.appear($0) }
+        store.onEarbudsConnect = { [weak self] in self?.begin() }
+        store.onEarbudsAddress = { [weak self] in self?.learn($0) }
         store.onEarbudsLose = { [weak self] in self?.lose() }
         IOBluetoothDevice.register(
             forConnectNotifications: self, selector: #selector(deviceConnected(_:device:)))
     }
 
     func request(open: Bool) {
-        automaticAttempt?.cancel()
+        cancelPendingAttempt()
         awayTimer?.cancel()
-        hasTried = true
-        Task { await attempt(open: open) }
+        isHeld = !open
+        pendingAttempt = Task { await attempt(open: open) }
     }
 
     func refresh() {
         let device = address.flatMap { IOBluetoothDevice(addressString: $0) }
+        let wasConnected = isConnected
         isConnected = device?.isConnected() == true
+        if wasConnected && !isConnected && target == nil {
+            settle()
+        }
         if isConnected && failure == t.audioUnreachable {
             failure = nil
         }
     }
 
-    private func appear(_ found: String) {
-        awayTimer?.cancel()
-        if found != address {
-            hasTried = false
-        }
-        address = found
-        refresh()
-        guard !hasTried else { return }
-        automaticAttempt?.cancel()
-        automaticAttempt = Task {
+    private func settle() {
+        isSettling = true
+        settleTimer?.cancel()
+        settleTimer = Task {
             try? await Task.sleep(for: .seconds(3))
-            guard !Task.isCancelled else { return }
-            hasTried = true
-            await attempt(open: true)
-            if Task.isCancelled {
-                hasTried = false
+            if !Task.isCancelled {
+                isSettling = false
             }
         }
     }
 
+    private func begin() {
+        awayTimer?.cancel()
+        refresh()
+        guard !isHeld, !isConnected, target == nil else { return }
+        cancelPendingAttempt()
+        countdown = 3
+        pendingAttempt = Task {
+            while let seconds = countdown, seconds > 0 {
+                try? await Task.sleep(for: .seconds(1))
+                if Task.isCancelled { return }
+                countdown = seconds - 1
+            }
+            while !store.isReady || address == nil {
+                try? await Task.sleep(for: .milliseconds(200))
+                if Task.isCancelled { return }
+            }
+            countdown = nil
+            await attempt(open: true)
+        }
+    }
+
+    private func learn(_ found: String) {
+        address = found
+        refresh()
+    }
+
     private func lose() {
-        automaticAttempt?.cancel()
+        cancelPendingAttempt()
         failure = nil
         awayTimer?.cancel()
         awayTimer = Task {
             try? await Task.sleep(for: .seconds(10))
             if !Task.isCancelled {
-                hasTried = false
+                isHeld = false
             }
         }
+    }
+
+    private func cancelPendingAttempt() {
+        pendingAttempt?.cancel()
+        countdown = nil
     }
 
     private func attempt(open: Bool) async {

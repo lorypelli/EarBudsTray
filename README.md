@@ -11,7 +11,7 @@ A macOS menu bar app, also for iPhone and iPad, that shows the battery of J53 Bl
 - **Clean:** a 30-second low tone that clears the speaker mesh.
 - **Test:** a left/right check and a sweep from 20 Hz to 20 kHz.
 - **Find:** makes one or both earbuds play a loud sound.
-- **Connection** (macOS only): connects or disconnects the earbuds' audio, and tries to connect it once, a few seconds after they come out of the case.
+- **Connection** (macOS only): connects or disconnects the earbuds' audio, and tries to connect it once, after a 3-second countdown, when they come out of the case.
 - **Device:** rename, restart, power off or change earbuds.
 - **Launch at login** (macOS only).
 

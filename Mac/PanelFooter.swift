@@ -47,11 +47,21 @@ struct ConnectionButton: View {
             audio.request(open: !audio.isConnected)
         }
         .controlSize(.small)
-        .disabled((!store.isReady && !audio.isConnected) || audio.target != nil)
+        .disabled(isDisabled)
         .onAppear { audio.refresh() }
     }
 
+    private var isDisabled: Bool {
+        let isUnreachable = !store.isReady && !audio.isConnected
+        let isDropping = audio.isSettling && !audio.isConnected
+        let isBusy = audio.countdown != nil || audio.target != nil || isDropping
+        return isUnreachable || isBusy || audio.address == nil
+    }
+
     private var title: String {
+        if let seconds = audio.countdown {
+            return "\(t.connect) (\(max(seconds, 1)))"
+        }
         if audio.target == true {
             return t.connecting
         }

@@ -29,7 +29,8 @@ final class EarbudsStore {
     }
     private(set) var rebooting: PowerAction?
     var pending: PendingAction?
-    @ObservationIgnored var onEarbudsAppear: ((String) -> Void)?
+    @ObservationIgnored var onEarbudsConnect: (() -> Void)?
+    @ObservationIgnored var onEarbudsAddress: ((String) -> Void)?
     @ObservationIgnored var onEarbudsLose: (() -> Void)?
     var gains = [Double](repeating: 0, count: 10)
     var bass = 0.0
@@ -283,10 +284,14 @@ final class EarbudsStore {
         if newState == .ready || rebooting == .powerOff {
             endReboot()
         }
-        if state == .ready && newState != .ready {
+        let wasPresent = state == .connecting || state == .ready
+        let isPresent = newState == .connecting || newState == .ready
+        state = newState
+        if isPresent && !wasPresent {
+            onEarbudsConnect?()
+        } else if wasPresent && !isPresent {
             onEarbudsLose?()
         }
-        state = newState
         message = nil
         if newState == .ready {
             name = deviceName ?? name
@@ -346,7 +351,7 @@ final class EarbudsStore {
         let found = attribute.data.prefix(6).map { String(format: "%02x", $0) }.joined(
             separator: "-")
         address = found
-        onEarbudsAppear?(found)
+        onEarbudsAddress?(found)
     }
 
     private func applyBattery(_ bytes: [UInt8]) {
