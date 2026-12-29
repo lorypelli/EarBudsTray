@@ -68,7 +68,6 @@ jobs:
               run: echo "sha256=$(sha256sum macos/EarBudsTray.dmg | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
             - run: sed -i 's|version .*|version "${{ steps.cask.outputs.version }}"|' tap/Casks/earbudstray.rb
             - run: sed -i 's|sha256 .*|sha256 "${{ steps.dmg.outputs.sha256 }}"|' tap/Casks/earbudstray.rb
-            - run: sed -i 's|latest/download|download/#{version.csv.first}|' tap/Casks/earbudstray.rb
             - id: diff
               run: git -C tap diff --quiet || echo "changed=true" >> "$GITHUB_OUTPUT"
             - if: steps.diff.outputs.changed == 'true'
