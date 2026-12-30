@@ -26,9 +26,9 @@ struct PanelFooter: View {
     private func setLaunchAtLogin(_ enabled: Bool) {
         do {
             try enabled ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-            store.report(nil)
+            store.resolve(.loginItem)
         } catch {
-            store.report(t.launchAtLoginFailed(error.localizedDescription))
+            store.report(t.launchAtLoginFailed(error.localizedDescription), as: .loginItem)
         }
         refresh()
     }

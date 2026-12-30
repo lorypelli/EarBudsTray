@@ -18,7 +18,6 @@ final class AudioConnection: NSObject {
     private(set) var isConnected = false
     private(set) var isArriving = false
     private(set) var phase = Phase.idle
-    private(set) var failure: String?
     private(set) var address: String?
 
     @ObservationIgnored private let store: EarbudsStore
@@ -48,9 +47,7 @@ final class AudioConnection: NSObject {
         let device = address.flatMap { IOBluetoothDevice(addressString: $0) }
         let wasConnected = isConnected
         isConnected = device?.isConnected() == true
-        if isConnected && failure == t.audioUnreachable {
-            failure = nil
-        }
+        store.resolve(isConnected ? .connection : .disconnection)
         if wasConnected != isConnected {
             isArriving = isConnected && !store.isReachable
             if !isConnected {
@@ -101,7 +98,6 @@ final class AudioConnection: NSObject {
 
     private func change(open: Bool) {
         cancel()
-        failure = nil
         if !open {
             store.stopTone()
         }
@@ -113,7 +109,9 @@ final class AudioConnection: NSObject {
                 settle(interval(lasting: Self.cooldownLength))
             } else {
                 phase = .idle
-                failure = open ? t.audioUnreachable : t.disconnectFailed
+                store.report(
+                    open ? t.audioUnreachable : t.disconnectFailed,
+                    as: open ? .connection : .disconnection)
             }
         }
     }
@@ -136,7 +134,6 @@ final class AudioConnection: NSObject {
 
     private func reset() {
         cancel()
-        failure = nil
         isArriving = false
     }
 

@@ -47,7 +47,7 @@ struct MenuView: View {
                     ForgetButton()
                 }
             }
-            if let message = store.message ?? audio.failure {
+            if let message = store.message {
                 Text(message).font(.caption).foregroundStyle(.red)
             }
             PanelFooter()

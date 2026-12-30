@@ -87,6 +87,14 @@ nonisolated enum PowerAction: UInt8 {
     case powerOff = 1
 }
 
+nonisolated enum Failure: Equatable {
+    case playback
+    case connection
+    case disconnection
+    case loginItem
+    case setting(opcode: UInt8, type: UInt8)
+}
+
 nonisolated enum PendingAction: Equatable {
     case power(PowerAction)
     case play(EarTarget)

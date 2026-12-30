@@ -34,6 +34,8 @@ final class EarbudsStore {
             }
         }
     }
+    @ObservationIgnored private var failure: Failure?
+    @ObservationIgnored private var sentSettings: [UInt8: Failure] = [:]
     private(set) var rebooting: PowerAction?
     private var isDropping = false
     var pending: PendingAction?
@@ -121,6 +123,7 @@ final class EarbudsStore {
         charger = nil
         address = nil
         forgetSettings()
+        report(nil)
         onEarbudsForget?()
     }
 
@@ -193,10 +196,10 @@ final class EarbudsStore {
         stopTone()
         do {
             try tonePlayer.play(newTone, on: address)
-            message = nil
+            resolve(.playback)
         } catch {
             tonePlayer.releaseOutput()
-            message = t.playbackFailed(error.localizedDescription)
+            report(t.playbackFailed(error.localizedDescription), as: .playback)
             return
         }
         tone = newTone
@@ -224,8 +227,15 @@ final class EarbudsStore {
         ringing = nil
     }
 
-    func report(_ failure: String?) {
-        message = failure
+    func report(_ text: String?, as source: Failure? = nil) {
+        failure = source
+        message = text
+    }
+
+    func resolve(_ source: Failure) {
+        if failure == source {
+            message = nil
+        }
     }
 
     private func endReboot() {
@@ -271,19 +281,19 @@ final class EarbudsStore {
     }
 
     private func sendSystem(_ attribute: Attribute) {
-        message = nil
-        guard link.send(Opcode.setSysInfo, [0xFF] + attribute.encoded) != nil else {
+        guard let sequence = link.send(Opcode.setSysInfo, [0xFF] + attribute.encoded) else {
             if let previous = appliedSystem[attribute.type] {
                 applySys(previous)
             }
             return
         }
+        sentSettings[sequence] = .setting(opcode: Opcode.setSysInfo, type: attribute.type)
         applySys(attribute)
     }
 
     private func sendSetting(_ attribute: Attribute) {
-        message = nil
-        guard link.send(Opcode.setAdvInfo, attribute.encoded) != nil else { return }
+        guard let sequence = link.send(Opcode.setAdvInfo, attribute.encoded) else { return }
+        sentSettings[sequence] = .setting(opcode: Opcode.setAdvInfo, type: attribute.type)
         applyAdv(attribute)
     }
 
@@ -297,6 +307,7 @@ final class EarbudsStore {
         isGameMode = nil
         touchFunctions = [:]
         appliedSystem = [:]
+        sentSettings = [:]
         skippedEcho = nil
         noiseMode = nil
         noiseSettings = [:]
@@ -349,7 +360,6 @@ final class EarbudsStore {
         } else if wasPresent && !isPresent {
             onEarbudsLose?()
         }
-        message = nil
         if newState == .ready {
             name = deviceName ?? name
             isRemembering = true
@@ -370,8 +380,9 @@ final class EarbudsStore {
     private func handle(_ packet: Packet) {
         let result = packet.opcode == Opcode.setAdvInfo ? packet.payload.first ?? 0 : 0
         let code = max(packet.status, result)
+        let setting = packet.isCommand ? nil : sentSettings.removeValue(forKey: packet.sequence)
         if code != 0 {
-            message = t.commandRejected(code)
+            report(t.commandRejected(code), as: setting)
             if packet.opcode == Opcode.setSysInfo {
                 requestSysInfo()
             }
@@ -382,6 +393,9 @@ final class EarbudsStore {
                 endReboot()
             }
             return
+        }
+        if let setting {
+            resolve(setting)
         }
         switch packet.opcode {
         case Opcode.getTargetInfo:
