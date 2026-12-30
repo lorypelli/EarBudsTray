@@ -203,7 +203,7 @@ final class EarbudsStore {
     private func after(_ seconds: Double, perform action: @escaping () -> Void) -> Task<Void, Never>
     {
         Task {
-            try? await Task.sleep(for: .seconds(seconds))
+            try? await Task.sleep(for: .seconds(seconds), tolerance: .zero)
             if !Task.isCancelled {
                 action()
             }

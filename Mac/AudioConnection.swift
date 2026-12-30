@@ -72,7 +72,7 @@ final class AudioConnection: NSObject {
 
     private func finish(_ wait: ClosedRange<Date>) async {
         let remaining = Duration.seconds(wait.upperBound.timeIntervalSinceNow)
-        try? await Task.sleep(for: remaining + Self.countdownTail)
+        try? await Task.sleep(for: remaining + Self.countdownTail, tolerance: .zero)
     }
 
     private func begin() {
