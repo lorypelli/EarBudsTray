@@ -29,6 +29,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     private static let vendor: [UInt8] = [0xD6, 0x05]
     private static let key = "earbuds"
     private static let handshakeTimeout = Duration.seconds(5)
+    private static let pendingTimeout = Duration.seconds(8)
     private static let retryDelay = Duration.seconds(3)
     private static let failureDisplay = Duration.seconds(8)
 
@@ -63,8 +64,8 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
             let isWaiting = rememberedID != nil && peripheral.state != .connected
             if phase == .open && peripheral.state != .connected {
                 close(.disconnected)
-            } else if isWaiting && elapsed > Self.failureDisplay {
-                clearFailure()
+            } else if isWaiting && elapsed > Self.pendingTimeout {
+                close(.disconnected)
             } else if !isWaiting && phase != .open && elapsed > Self.handshakeTimeout {
                 close(.failed(t.notResponding))
             }
