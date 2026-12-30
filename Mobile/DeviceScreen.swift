@@ -6,6 +6,12 @@ struct DeviceScreen: View {
             Section(t.name) {
                 RenameView()
             }
+            Section(t.leds) {
+                LedView()
+            }
+            Section(t.information) {
+                InfoView()
+            }
             Section(t.power) {
                 PowerView()
             }

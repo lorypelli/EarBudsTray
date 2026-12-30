@@ -109,6 +109,32 @@ nonisolated struct Strings: Sendable {
     let hertz: String
     let kilohertz: String
     let findDescription: String
+    let answerCall: String
+    let hangUp: String
+    let redial: String
+    let takePhoto: String
+    let noiseControl: String
+    let off: String
+    let noiseCancelling: String
+    let transparency: String
+    let volume: String
+    let microphone: String
+    let automatic: String
+    let leds: String
+    let ledDisconnected: String
+    let ledWaiting: String
+    let ledConnected: String
+    let redOn: String
+    let blueOn: String
+    let redBreathing: String
+    let blueBreathing: String
+    let fastFlash: String
+    let slowFlash: String
+    let information: String
+    let firmware: String
+    let chip: String
+    let protocolVersion: String
+    let address: String
 }
 
 nonisolated let language =

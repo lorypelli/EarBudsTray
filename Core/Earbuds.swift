@@ -36,7 +36,8 @@ nonisolated struct Gesture: Identifiable, Hashable {
     static var functions: KeyValuePairs<UInt8, String> {
         [
             0: t.none, 2: t.assistant, 3: t.previous, 4: t.next, 5: t.playPause, 9: t.volumeUp,
-            10: t.volumeDown,
+            10: t.volumeDown, 6: t.answerCall, 7: t.hangUp, 8: t.redial, 11: t.takePhoto,
+            255: t.noiseControl,
         ]
     }
 
@@ -46,6 +47,38 @@ nonisolated struct Gesture: Identifiable, Hashable {
         let names = [t.singleTap, t.doubleTap, t.tripleTap, t.longPress]
         return 1...names.count ~= Int(action)
             ? names[Int(action) - 1] : t.otherGesture(Int(action))
+    }
+}
+
+nonisolated enum Led {
+    static var scenes: KeyValuePairs<UInt8, String> {
+        [1: t.ledDisconnected, 2: t.ledWaiting, 3: t.ledConnected]
+    }
+
+    static var effects: KeyValuePairs<UInt8, String> {
+        [
+            0: t.off, 1: t.redOn, 2: t.blueOn, 3: t.redBreathing, 4: t.blueBreathing,
+            5: t.fastFlash, 6: t.slowFlash,
+        ]
+    }
+}
+
+nonisolated enum NoiseMode {
+    static var all: KeyValuePairs<UInt8, String> {
+        [0: t.off, 1: t.noiseCancelling, 2: t.transparency]
+    }
+}
+
+nonisolated enum Microphone {
+    static var modes: KeyValuePairs<UInt8, String> {
+        [1: t.automatic, 2: t.left, 3: t.right]
+    }
+}
+
+nonisolated enum Chip {
+    static func name(_ code: UInt8) -> String {
+        let names = ["AC692x", "AC692x", "AC693x", "AC695x", "AC697x", "AC696x", "AC696x"]
+        return code < names.count ? names[Int(code)] : "\(code)"
     }
 }
 

@@ -56,6 +56,7 @@ struct AudioView: View {
                 .labelsHidden()
                 .toggleStyle(.switch)
             }
+            SoundControlsView()
         }
         .disabled(store.isLocked)
         ConfirmedButton(

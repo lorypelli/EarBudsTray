@@ -6,14 +6,16 @@ A macOS menu bar app, also for iPhone and iPad, that shows the battery of J53 Bl
 
 - **Battery:** left, right and case, with charging state, also in the macOS menu bar. A part that is no longer detected keeps its last known level, shown dimmed.
 - **Low battery notifications:** at 20%, 10% and 5%, for each earbud and the case.
-- **Audio:** presets, equalizer, bass, treble and game mode.
+- **Audio:** presets, equalizer, bass, treble, game mode, volume, noise control and microphone.
 - **Touch:** the action of each gesture, per side. On the J53 used for testing, triple tap and long press did not seem to respond.
 - **Clean:** a 30-second low tone that clears the speaker mesh.
 - **Test:** a left/right check and a sweep from 20 Hz to 20 kHz.
 - **Find:** makes one or both earbuds play a loud sound.
 - **Connection** (macOS only): connects or disconnects the earbuds' audio, and tries to connect it once, after a 3-second countdown, when they come out of the case.
-- **Device:** rename, restart, power off or change earbuds.
+- **Device:** rename, lights, firmware information, restart, power off or change earbuds.
 - **Launch at login** (macOS only).
+
+Volume, noise control, microphone, lights and power off are always shown, but have no effect on earbuds whose firmware does not support them, such as the J53 used for testing.
 
 ## Requirements
 

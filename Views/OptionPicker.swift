@@ -27,3 +27,20 @@ struct ValuePicker: View {
         }
     }
 }
+
+struct OptionPicker: View {
+    let title: String
+    let options: KeyValuePairs<UInt8, String>
+    let selection: UInt8?
+    let select: (UInt8) -> Void
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            ValuePicker(title: title, options: options, selection: selection, select: select)
+                .labelsHidden()
+                .fixedSize()
+        }
+    }
+}

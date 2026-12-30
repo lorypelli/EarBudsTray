@@ -19,6 +19,13 @@ final class EarbudsStore {
     private(set) var touchFunctions: [Gesture: UInt8] = [:]
     private(set) var ringing: EarTarget?
     private(set) var tone: Tone?
+    private(set) var noiseMode: UInt8?
+    private(set) var microphone: UInt8?
+    private(set) var ledEffects: [UInt8: UInt8] = [:]
+    private(set) var firmware: String?
+    private(set) var chip: String?
+    private(set) var protocolVersion: String?
+    private(set) var maxVolume = EarbudsStore.defaultMaxVolume
     private(set) var message: String? {
         didSet {
             messageTimer?.cancel()
@@ -38,6 +45,9 @@ final class EarbudsStore {
     var gains = [Double?](repeating: nil, count: 10)
     var bass: Double?
     var treble: Double?
+    var volume: Double?
+
+    private static let defaultMaxVolume = 16.0
 
     private static let touchDefaults: [UInt8] = [
         1, 1, 10, 2, 1, 9,
@@ -56,7 +66,8 @@ final class EarbudsStore {
     @ObservationIgnored private var messageTimer: Task<Void, Never>?
     @ObservationIgnored private var advRequest: UInt8?
     @ObservationIgnored private var skippedEcho: [UInt8]?
-    @ObservationIgnored private(set) var address: String?
+    private(set) var address: String?
+    @ObservationIgnored private var noiseSettings: [UInt8: [UInt8]] = [:]
     @ObservationIgnored private var appliedSystem: [UInt8: Attribute] = [:]
 
     init() {
@@ -129,6 +140,24 @@ final class EarbudsStore {
 
     func saveBassAndTreble() {
         sendSystem(bassAndTreble())
+    }
+
+    func saveVolume() {
+        guard let volume else { return }
+        sendSystem(Attribute(type: 1, data: [UInt8(volume)]))
+    }
+
+    func setNoiseMode(_ mode: UInt8) {
+        let gains = noiseSettings[mode] ?? [UInt8](repeating: 0, count: 8)
+        sendSystem(Attribute(type: 13, data: [mode] + gains))
+    }
+
+    func setMicrophone(_ mode: UInt8) {
+        sendSetting(Attribute(type: 4, data: [mode]))
+    }
+
+    func setLedEffect(_ effect: UInt8, for scene: UInt8) {
+        sendSetting(Attribute(type: 3, data: [scene, effect]))
     }
 
     func restoreAudioDefaults() {
@@ -277,6 +306,15 @@ final class EarbudsStore {
         touchFunctions = [:]
         appliedSystem = [:]
         skippedEcho = nil
+        volume = nil
+        maxVolume = Self.defaultMaxVolume
+        noiseMode = nil
+        noiseSettings = [:]
+        microphone = nil
+        ledEffects = [:]
+        firmware = nil
+        chip = nil
+        protocolVersion = nil
     }
 
     private func requestBattery() {
@@ -288,7 +326,7 @@ final class EarbudsStore {
     }
 
     private func requestSysInfo() {
-        link.send(Opcode.getSysInfo, [0xFF, 0x00, 0x00, 0x98, 0x10])
+        link.send(Opcode.getSysInfo, [0xFF, 0x00, 0x00, 0xF8, 0x12])
     }
 
     private func update(_ newState: LinkState, _ deviceName: String?) {
@@ -356,7 +394,7 @@ final class EarbudsStore {
         }
         switch packet.opcode {
         case Opcode.getTargetInfo:
-            Attribute.parse(packet.payload).filter { $0.type == 2 }.forEach(applyAddress)
+            Attribute.parse(packet.payload).forEach(applyTarget)
         case Opcode.notifyAdvInfo where packet.payload.count >= 17:
             applyBattery(Array(packet.payload[14..<17]))
         case Opcode.getAdvInfo:
@@ -375,8 +413,27 @@ final class EarbudsStore {
         }
     }
 
-    private func applyAddress(_ attribute: Attribute) {
-        let found = attribute.data.prefix(6).map { String(format: "%02x", $0) }.joined(
+    private func applyTarget(_ attribute: Attribute) {
+        let data = attribute.data
+        switch attribute.type {
+        case 0:
+            protocolVersion = data.first.map { "\($0 >> 4).\($0 & 0x0F)" }
+        case 1 where data.count > 2 && data[2] > 0:
+            maxVolume = Double(data[2])
+        case 2:
+            applyAddress(data)
+        case 5 where data.count >= 2:
+            let digits = data.prefix(2).flatMap { [$0 >> 4, $0 & 0x0F] }
+            firmware = digits.map { "\($0)" }.joined(separator: ".")
+        case 6:
+            chip = data.first.map(Chip.name)
+        default:
+            break
+        }
+    }
+
+    private func applyAddress(_ data: [UInt8]) {
+        let found = data.prefix(6).map { String(format: "%02x", $0) }.joined(
             separator: "-")
         address = found
         onEarbudsAddress?(found)
@@ -404,6 +461,12 @@ final class EarbudsStore {
                     side: attribute.data[index], action: attribute.data[index + 1])
                 touchFunctions[gesture] = attribute.data[index + 2]
             }
+        case 3:
+            for index in stride(from: 0, to: attribute.data.count - 1, by: 2) {
+                ledEffects[attribute.data[index]] = attribute.data[index + 1]
+            }
+        case 4:
+            microphone = attribute.data.first
         case 5:
             isGameMode = attribute.data.first == 2
         default:
@@ -414,6 +477,8 @@ final class EarbudsStore {
     private func applySys(_ attribute: Attribute) {
         appliedSystem[attribute.type] = attribute
         switch attribute.type {
+        case 1:
+            volume = attribute.data.first.map(Double.init)
         case 4 where attribute.data.count == 11:
             let values = signed(attribute.data.dropFirst())
             presetID = attribute.data[0]
@@ -426,11 +491,22 @@ final class EarbudsStore {
             treble = signedWord(attribute.data.suffix(4))
         case 12:
             applyPresets(attribute.data)
+        case 13 where attribute.data.count == 9:
+            noiseMode = attribute.data[0]
+            applyNoiseSettings(attribute.data)
+        case 14 where attribute.data.count.isMultiple(of: 9):
+            for start in stride(from: 0, to: attribute.data.count, by: 9) {
+                applyNoiseSettings(Array(attribute.data[start..<(start + 9)]))
+            }
         case 15:
             isInCall = attribute.data.first != 0
         default:
             break
         }
+    }
+
+    private func applyNoiseSettings(_ data: [UInt8]) {
+        noiseSettings[data[0]] = Array(data.dropFirst())
     }
 
     private func applyPresets(_ data: [UInt8]) {
