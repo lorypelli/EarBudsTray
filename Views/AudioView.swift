@@ -21,7 +21,7 @@ struct AudioView: View {
                         })
                 ) {
                     if selected == nil {
-                        Text("—").tag(selected)
+                        Text("").tag(selected)
                     }
                     ForEach(store.presets) { preset in
                         Text(preset.name).tag(preset.id)
@@ -29,6 +29,7 @@ struct AudioView: View {
                 }
                 .labelsHidden()
                 .fixedSize()
+                .disabled(store.presetID == nil || store.presets.isEmpty)
             }
             Grid(horizontalSpacing: 12, verticalSpacing: 6) {
                 let bands =
@@ -55,6 +56,7 @@ struct AudioView: View {
                 )
                 .labelsHidden()
                 .toggleStyle(.switch)
+                .disabled(store.isGameMode == nil)
             }
             SoundControlsView()
         }
@@ -80,10 +82,11 @@ struct AudioView: View {
                 }
             }
             .accessibilityLabel(title)
+            .disabled(value.wrappedValue == nil)
             Text((-12.0).formatted() + unit)
                 .hidden()
                 .overlay(alignment: .trailing) {
-                    Text(value.wrappedValue.map { $0.formatted() + unit } ?? "—")
+                    Text(value.wrappedValue.map { $0.formatted() + unit } ?? "")
                 }
                 .gridColumnAlignment(.trailing)
         }

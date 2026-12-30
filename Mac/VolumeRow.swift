@@ -22,7 +22,7 @@ struct VolumeRow: View {
                     }), in: 0...1
             )
             .accessibilityLabel(t.volume)
-            StableText(text: level.map(percent) ?? "—", variants: [percent(1)])
+            StableText(text: level.map(percent) ?? "", variants: [percent(1)])
                 .monospacedDigit()
         }
         .disabled(level == nil)

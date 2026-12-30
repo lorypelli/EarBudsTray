@@ -19,12 +19,13 @@ struct ValuePicker: View {
                 })
         ) {
             if known == nil {
-                Text("—").tag(known)
+                Text("").tag(known)
             }
             ForEach(options, id: \.key) { option in
                 Text(option.value).tag(option.key)
             }
         }
+        .disabled(selection == nil)
     }
 }
 
