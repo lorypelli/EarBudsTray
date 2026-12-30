@@ -5,6 +5,7 @@ import Observation
 final class AudioConnection: NSObject {
     private static let pageTimeout: BluetoothHCIPageTimeout = 8000
     private static let countdownTail = Duration.milliseconds(150)
+    private static let cooldownLength: TimeInterval = 2
 
     private(set) var isConnected = false
     private(set) var target: Bool?
@@ -12,13 +13,11 @@ final class AudioConnection: NSObject {
     private(set) var cooldown: ClosedRange<Date>?
     private(set) var failure: String?
     private(set) var address: String?
-    private(set) var isSettling = false
 
     @ObservationIgnored private let store: EarbudsStore
     @ObservationIgnored private var isHeld = false
     @ObservationIgnored private var pendingAttempt: Task<Void, Never>?
     @ObservationIgnored private var awayTimer: Task<Void, Never>?
-    @ObservationIgnored private var settleTimer: Task<Void, Never>?
     @ObservationIgnored private var cooldownTimer: Task<Void, Never>?
 
     init(store: EarbudsStore) {
@@ -42,36 +41,22 @@ final class AudioConnection: NSObject {
         let device = address.flatMap { IOBluetoothDevice(addressString: $0) }
         let wasConnected = isConnected
         isConnected = device?.isConnected() == true
-        if !wasConnected && isConnected {
+        if wasConnected != isConnected {
             coolDown()
-        }
-        if wasConnected && !isConnected && target == nil {
-            settle()
         }
         if isConnected && failure == t.audioUnreachable {
             failure = nil
         }
     }
 
-    private func settle() {
-        isSettling = true
-        settleTimer?.cancel()
-        settleTimer = Task {
-            try? await Task.sleep(for: .seconds(3))
-            if !Task.isCancelled {
-                isSettling = false
-            }
-        }
-    }
-
     private func coolDown() {
         cooldownTimer?.cancel()
-        cooldown = interval(lasting: 1)
+        cooldown = interval(lasting: Self.cooldownLength)
         let connection = pendingAttempt
         cooldownTimer = Task {
             await connection?.value
             if Task.isCancelled { return }
-            let wait = interval(lasting: 1)
+            let wait = interval(lasting: Self.cooldownLength)
             cooldown = wait
             await finish(wait)
             if !Task.isCancelled {

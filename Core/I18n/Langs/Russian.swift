@@ -11,6 +11,7 @@ nonisolated extension Strings {
         disconnect: "Отключить",
         connected: "Подключено",
         connecting: "Подключение…",
+        disconnecting: "Отключение…",
         connectionFailed: "Не удалось подключиться",
         charging: "Зарядка",
         audio: "Аудио",

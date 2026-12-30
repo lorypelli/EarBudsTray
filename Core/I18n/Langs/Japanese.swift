@@ -11,6 +11,7 @@ nonisolated extension Strings {
         disconnect: "接続解除",
         connected: "接続済み",
         connecting: "接続中…",
+        disconnecting: "接続解除中…",
         connectionFailed: "接続できませんでした",
         charging: "充電中",
         audio: "オーディオ",

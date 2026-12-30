@@ -51,6 +51,7 @@ struct ConnectionButton: View {
                     ringed(t.connect)
                     ringed(t.disconnect)
                     Text(t.connecting)
+                    Text(t.disconnecting)
                 }
                 .hidden()
                 HStack(spacing: 4) {
@@ -76,9 +77,7 @@ struct ConnectionButton: View {
 
     private var isDisabled: Bool {
         let isUnreachable = !store.isReady && !audio.isConnected
-        let isDropping = audio.isSettling && !audio.isConnected
-        let isCooling = audio.isConnected && audio.cooldown != nil
-        let isBusy = audio.countdown != nil || audio.target != nil || isDropping || isCooling
+        let isBusy = audio.countdown != nil || audio.target != nil || audio.cooldown != nil
         return isUnreachable || isBusy || audio.address == nil
     }
 
@@ -86,15 +85,15 @@ struct ConnectionButton: View {
         if let countdown = audio.countdown {
             return countdown
         }
-        return audio.isConnected && audio.target == nil ? audio.cooldown : nil
+        return audio.target == nil ? audio.cooldown : nil
     }
 
     private var title: String {
         if audio.countdown != nil {
             return t.connect
         }
-        if audio.target == true {
-            return t.connecting
+        if let target = audio.target {
+            return target ? t.connecting : t.disconnecting
         }
         return audio.isConnected ? t.disconnect : t.connect
     }

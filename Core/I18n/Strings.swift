@@ -12,6 +12,7 @@ nonisolated struct Strings: Sendable {
     let disconnect: String
     let connected: String
     let connecting: String
+    let disconnecting: String
     let connectionFailed: String
     let charging: String
     let audio: String

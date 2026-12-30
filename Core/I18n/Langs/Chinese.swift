@@ -11,6 +11,7 @@ nonisolated extension Strings {
         disconnect: "断开连接",
         connected: "已连接",
         connecting: "正在连接…",
+        disconnecting: "正在断开…",
         connectionFailed: "连接失败",
         charging: "正在充电",
         audio: "音频",

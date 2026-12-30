@@ -11,6 +11,7 @@ nonisolated extension Strings {
         disconnect: "Desconectar",
         connected: "Conectado",
         connecting: "Conectando…",
+        disconnecting: "Desconectando…",
         connectionFailed: "A conexão falhou",
         charging: "Carregando",
         audio: "Áudio",
