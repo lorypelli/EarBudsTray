@@ -13,7 +13,8 @@ struct InfoView: View {
         row(t.protocolVersion, store.protocolVersion)
         row(
             t.address,
-            store.address?.uppercased().replacingOccurrences(of: "-", with: ":"))
+            store.address?.uppercased().replacingOccurrences(of: "-", with: ":")
+        )
     }
 
     private func row(_ title: String, _ value: String?) -> some View {

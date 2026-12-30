@@ -26,11 +26,11 @@ nonisolated struct Packet {
     private static let header: [UInt8] = [0xFE, 0xDC, 0xBA]
     private static let end: UInt8 = 0xEF
 
-    static func encode(flags: UInt8, opcode: UInt8, body: [UInt8]) -> [UInt8] {
+    static func encode(_ flags: UInt8, _ opcode: UInt8, _ body: [UInt8]) -> [UInt8] {
         header + [flags, opcode, UInt8(body.count >> 8), UInt8(body.count & 0xFF)] + body + [end]
     }
 
-    static func take(from buffer: inout [UInt8]) -> Packet? {
+    static func take(_ buffer: inout [UInt8]) -> Packet? {
         guard let start = buffer.firstRange(of: header)?.lowerBound else {
             buffer = Array(buffer.suffix(2))
             return nil
@@ -41,10 +41,11 @@ nonisolated struct Packet {
         guard buffer.count >= length + 8 else { return nil }
         guard buffer[length + 7] == end else {
             buffer.removeFirst(header.count)
-            return take(from: &buffer)
+            return take(&buffer)
         }
         let packet = Packet(
-            flags: buffer[3], opcode: buffer[4], body: Array(buffer[7..<(length + 7)]))
+            flags: buffer[3], opcode: buffer[4], body: Array(buffer[7..<(length + 7)])
+        )
         buffer.removeFirst(length + 8)
         return packet
     }

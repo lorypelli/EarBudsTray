@@ -8,7 +8,8 @@ struct VolumeRow: View {
 
     private let property = PropertyAddress(
         kAudioHardwareServiceDeviceProperty_VirtualMainVolume,
-        scope: kAudioObjectPropertyScopeOutput)
+        scope: kAudioObjectPropertyScopeOutput
+    )
 
     var body: some View {
         HStack {
@@ -35,7 +36,7 @@ struct VolumeRow: View {
     }
 
     private var output: AudioHardwareDevice? {
-        audio.address.flatMap { try? AudioHardwareSystem.shared.output(address: $0) }
+        audio.address.flatMap { try? AudioHardwareSystem.shared.output($0) }
     }
 
     private func read() -> Float? {

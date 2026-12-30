@@ -8,7 +8,7 @@ struct LedView: View {
             OptionPicker(
                 title: scene.value, options: Led.effects, selection: store.ledEffects[scene.key]
             ) {
-                store.setLedEffect($0, for: scene.key)
+                store.setLedEffect($0, scene.key)
             }
         }
         .disabled(store.isLocked)

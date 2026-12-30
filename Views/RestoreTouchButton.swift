@@ -7,6 +7,7 @@ struct RestoreTouchButton: View {
         ConfirmedButton(
             request: .restoreTouch, title: t.restoreDefaults, action: t.restore,
             message: t.touchRestoreMessage,
-            perform: store.restoreTouchDefaults)
+            perform: store.restoreTouchDefaults
+        )
     }
 }

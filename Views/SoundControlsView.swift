@@ -8,10 +8,12 @@ struct SoundControlsView: View {
             VolumeRow()
             OptionPicker(
                 title: t.noiseControl, options: NoiseMode.all, selection: store.noiseMode,
-                select: store.setNoiseMode)
+                select: store.setNoiseMode
+            )
             OptionPicker(
                 title: t.microphone, options: Microphone.modes, selection: store.microphone,
-                select: store.setMicrophone)
+                select: store.setMicrophone
+            )
         }
         .disabled(store.isLocked)
     }

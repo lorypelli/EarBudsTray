@@ -14,7 +14,8 @@ struct MenuLabel: View {
         }
         .onReceive(
             NotificationCenter.default.publisher(
-                for: NSApplication.didChangeScreenParametersNotification)
+                for: NSApplication.didChangeScreenParametersNotification
+            )
         ) { _ in
             isCompact = Self.hasSmallScreen
         }
@@ -27,7 +28,8 @@ struct MenuLabel: View {
     private var statusImage: NSImage? {
         let status = MenuStatus(
             left: store.left, right: store.right, charger: store.charger,
-            isInCall: store.isInCall, isCompact: isCompact)
+            isInCall: store.isInCall, isCompact: isCompact
+        )
         let renderer = ImageRenderer(content: status)
         renderer.scale = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
         let image = renderer.nsImage

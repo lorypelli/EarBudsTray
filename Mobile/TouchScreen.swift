@@ -22,7 +22,7 @@ struct TouchScreen: View {
         ValuePicker(
             title: title, options: Gesture.functions, selection: store.touchFunctions[gesture]
         ) {
-            store.setTouchFunction($0, for: gesture)
+            store.setTouchFunction($0, gesture)
         }
     }
 }

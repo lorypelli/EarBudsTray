@@ -28,7 +28,7 @@ struct PanelFooter: View {
             try enabled ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
             store.resolve(.loginItem)
         } catch {
-            store.report(t.launchAtLoginFailed(error.localizedDescription), as: .loginItem)
+            store.report(t.launchAtLoginFailed(error.localizedDescription), .loginItem)
         }
         refresh()
     }
@@ -44,7 +44,7 @@ struct ConnectionButton: View {
 
     var body: some View {
         Button {
-            audio.request(open: !audio.isConnected)
+            audio.request(!audio.isConnected)
         } label: {
             ZStack {
                 Group {
@@ -106,7 +106,7 @@ private struct WaitRing: View {
             ZStack {
                 Circle().stroke(.quaternary, lineWidth: 1.5)
                 Circle()
-                    .trim(from: 0, to: progress(at: context.date))
+                    .trim(from: 0, to: progress(context.date))
                     .stroke(.primary, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
@@ -114,7 +114,7 @@ private struct WaitRing: View {
         .frame(width: Self.size, height: Self.size)
     }
 
-    private func progress(at date: Date) -> Double {
+    private func progress(_ date: Date) -> Double {
         let total = wait.upperBound.timeIntervalSince(wait.lowerBound)
         return min(max(date.timeIntervalSince(wait.lowerBound) / total, 0), 1)
     }

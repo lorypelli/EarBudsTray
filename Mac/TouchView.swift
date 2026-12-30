@@ -5,21 +5,16 @@ struct TouchView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            columns {
-                Text(t.left)
-            } right: {
-                Text(t.right)
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            columns({ Text(t.left) }, { Text(t.right) })
+                .font(.caption)
+                .foregroundStyle(.secondary)
             ForEach(store.gestures) { gesture in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(gesture.actionName).font(.caption)
-                    columns {
-                        picker(gesture)
-                    } right: {
-                        picker(Gesture(side: 2, action: gesture.action))
-                    }
+                    columns(
+                        { picker(gesture) },
+                        { picker(Gesture(side: 2, action: gesture.action)) }
+                    )
                 }
             }
         }
@@ -28,7 +23,7 @@ struct TouchView: View {
     }
 
     private func columns(
-        @ViewBuilder left: () -> some View, @ViewBuilder right: () -> some View
+        @ViewBuilder _ left: () -> some View, @ViewBuilder _ right: () -> some View
     ) -> some View {
         HStack(spacing: 8) {
             left().frame(maxWidth: .infinity, alignment: .leading)
@@ -41,7 +36,7 @@ struct TouchView: View {
             title: "\(gesture.side == 1 ? t.left : t.right) \(gesture.actionName)",
             options: Gesture.functions, selection: store.touchFunctions[gesture]
         ) {
-            store.setTouchFunction($0, for: gesture)
+            store.setTouchFunction($0, gesture)
         }
         .labelsHidden()
         .controlSize(.small)

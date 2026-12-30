@@ -36,13 +36,14 @@ final class AudioConnection: NSObject {
         store.onEarbudsReboot = { [weak self] in self?.reset() }
         store.onEarbudsForget = { [weak self] in self?.forget() }
         IOBluetoothDevice.register(
-            forConnectNotifications: self, selector: #selector(deviceConnected(_:device:)))
+            forConnectNotifications: self, selector: #selector(deviceConnected(_:device:))
+        )
     }
 
-    func request(open: Bool) {
+    func request(_ open: Bool) {
         awayTimer?.cancel()
         isHeld = !open
-        change(open: open)
+        change(open)
     }
 
     func refresh() {
@@ -76,7 +77,7 @@ final class AudioConnection: NSObject {
         }
         switch phase {
         case .waiting(let wait): settle(wait)
-        case .idle: settle(interval(lasting: Self.cooldownLength))
+        case .idle: settle(interval(Self.cooldownLength))
         case .switching, .settling: break
         }
     }
@@ -87,13 +88,13 @@ final class AudioConnection: NSObject {
         if case .switching = phase { return }
         if isConnected {
             if phase == .idle {
-                settle(interval(lasting: Self.cooldownLength))
+                settle(interval(Self.cooldownLength))
             }
             return
         }
         guard !isHeld else { return }
         cancel()
-        let wait = interval(lasting: Self.countdownLength)
+        let wait = interval(Self.countdownLength)
         phase = .waiting(wait)
         work = Task {
             await finish(wait)
@@ -103,26 +104,27 @@ final class AudioConnection: NSObject {
                 try? await Task.sleep(for: .milliseconds(200))
                 if Task.isCancelled { return }
             }
-            change(open: true)
+            change(true)
         }
     }
 
-    private func change(open: Bool) {
+    private func change(_ open: Bool) {
         cancel()
         if !open {
             store.stopTone()
         }
         phase = .switching(open)
         work = Task {
-            let isDone = await setConnection(open: open)
+            let isDone = await setConnection(open)
             if Task.isCancelled { return }
             if isDone {
-                settle(interval(lasting: Self.cooldownLength))
+                settle(interval(Self.cooldownLength))
             } else {
                 phase = .idle
                 store.report(
                     open ? t.audioUnreachable : t.disconnectFailed,
-                    as: open ? .connection : .disconnection)
+                    open ? .connection : .disconnection
+                )
             }
         }
     }
@@ -148,7 +150,7 @@ final class AudioConnection: NSObject {
         isArriving = false
     }
 
-    private func interval(lasting seconds: TimeInterval) -> ClosedRange<Date> {
+    private func interval(_ seconds: TimeInterval) -> ClosedRange<Date> {
         let now = Date.now
         return now...now.addingTimeInterval(seconds)
     }
@@ -182,7 +184,7 @@ final class AudioConnection: NSObject {
         isConnected = false
     }
 
-    private func setConnection(open: Bool) async -> Bool {
+    private func setConnection(_ open: Bool) async -> Bool {
         guard let address else { return false }
         refresh()
         if isConnected == open {
@@ -190,7 +192,8 @@ final class AudioConnection: NSObject {
         }
         if open {
             IOBluetoothDevice(addressString: address)?.openConnection(
-                self, withPageTimeout: Self.pageTimeout, authenticationRequired: false)
+                self, withPageTimeout: Self.pageTimeout, authenticationRequired: false
+            )
         } else {
             await Task.detached { () -> Void in
                 IOBluetoothDevice(addressString: address)?.closeConnection()
@@ -206,7 +209,8 @@ final class AudioConnection: NSObject {
 
     private func watch(_ connected: String) {
         IOBluetoothDevice(addressString: connected)?.register(
-            forDisconnectNotification: self, selector: #selector(deviceDisconnected(_:device:)))
+            forDisconnectNotification: self, selector: #selector(deviceDisconnected(_:device:))
+        )
         refresh()
     }
 

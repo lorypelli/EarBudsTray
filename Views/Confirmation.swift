@@ -60,6 +60,7 @@ struct ForgetButton: View {
         ConfirmedButton(
             request: .forget, title: t.changeEarbuds, action: t.change,
             message: t.changeEarbudsMessage,
-            perform: store.forgetEarbuds)
+            perform: store.forgetEarbuds
+        )
     }
 }

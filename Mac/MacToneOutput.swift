@@ -2,9 +2,9 @@ import AVFoundation
 import CoreAudio
 
 extension AVAudioEngine {
-    func selectOutput(address: String?) throws {
+    func selectOutput(_ address: String?) throws {
         guard let address,
-            let device = try AudioHardwareSystem.shared.output(address: address)
+            let device = try AudioHardwareSystem.shared.output(address)
         else {
             throw ToneError.outputNotFound
         }
@@ -13,7 +13,7 @@ extension AVAudioEngine {
 }
 
 extension AudioHardwareSystem {
-    func output(address: String) throws -> AudioHardwareDevice? {
+    func output(_ address: String) throws -> AudioHardwareDevice? {
         try device(forUID: "\(address.uppercased()):output")
     }
 }

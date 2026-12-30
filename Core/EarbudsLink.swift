@@ -102,12 +102,12 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         guard phase == .open else { return nil }
         sequence &+= 1
         let sent = sequence
-        write(Packet.encode(flags: 0xC0, opcode: opcode, body: [sent] + parameters))
+        write(Packet.encode(0xC0, opcode, [sent] + parameters))
         return sent
     }
 
-    func respond(to packet: Packet) {
-        write(Packet.encode(flags: 0x00, opcode: packet.opcode, body: [0x00, packet.sequence]))
+    func respond(_ packet: Packet) {
+        write(Packet.encode(0x00, packet.opcode, [0x00, packet.sequence]))
     }
 
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
@@ -266,7 +266,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
             phase = .open
             onStateChange?(.ready, peripheral?.name)
         case .open:
-            guard let packet = Packet.take(from: &buffer) else { return }
+            guard let packet = Packet.take(&buffer) else { return }
             onPacket?(packet)
         }
         process()

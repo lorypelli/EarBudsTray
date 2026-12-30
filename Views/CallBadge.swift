@@ -7,7 +7,8 @@ struct CallBadge: View {
                 RingingPhone(
                     size: 16,
                     phase: context.date.timeIntervalSinceReferenceDate
-                        .truncatingRemainder(dividingBy: 1.2) / 1.2)
+                        .truncatingRemainder(dividingBy: 1.2) / 1.2
+                )
             }
             .foregroundStyle(.green)
             Text(t.inCall)
@@ -41,7 +42,8 @@ struct RingingPhone: View {
             path.addArc(
                 center: CGPoint(x: size * 0.36, y: size * 0.64),
                 radius: size * (0.22 + 0.45 * progress),
-                startAngle: .degrees(-82), endAngle: .degrees(-8), clockwise: false)
+                startAngle: .degrees(-82), endAngle: .degrees(-8), clockwise: false
+            )
         }
         .stroke(style: StrokeStyle(lineWidth: size * 0.075, lineCap: .round))
         .opacity(min(1, 2.5 * (1 - progress)))

@@ -32,7 +32,8 @@ final class BatteryAlerts: NSObject, UNUserNotificationCenterDelegate {
         content.body = t.remaining(percentage(battery.level))
         content.sound = .default
         UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: part, content: content, trigger: nil))
+            UNNotificationRequest(identifier: part, content: content, trigger: nil)
+        )
     }
 
     func userNotificationCenter(

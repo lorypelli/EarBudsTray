@@ -37,14 +37,14 @@ struct AudioView: View {
                     ? store.gains.map { _ in "—" } : store.frequencies.map(label)
                 ForEach(Array(zip(bands, store.gains.indices)), id: \.1) { band, index in
                     row(
-                        band, value: $store.gains[index], unit: " \(t.decibels)",
-                        save: store.saveGains)
+                        band, $store.gains[index], store.saveGains, " \(t.decibels)"
+                    )
                 }
                 Color.clear
                     .frame(height: 2)
                     .gridCellUnsizedAxes(.horizontal)
-                row(t.bass, value: $store.bass, save: store.saveBassAndTreble)
-                row(t.treble, value: $store.treble, save: store.saveBassAndTreble)
+                row(t.bass, $store.bass, store.saveBassAndTreble)
+                row(t.treble, $store.treble, store.saveBassAndTreble)
             }
             HStack {
                 Text(t.gameMode)
@@ -52,7 +52,8 @@ struct AudioView: View {
                 Toggle(
                     t.gameMode,
                     isOn: Binding(
-                        get: { store.isGameMode == true }, set: { store.setGameMode($0) })
+                        get: { store.isGameMode == true }, set: { store.setGameMode($0) }
+                    )
                 )
                 .labelsHidden()
                 .toggleStyle(.switch)
@@ -64,18 +65,21 @@ struct AudioView: View {
         ConfirmedButton(
             request: .restoreAudio, title: t.restoreDefaults, action: t.restore,
             message: t.audioRestoreMessage,
-            perform: store.restoreAudioDefaults)
+            perform: store.restoreAudioDefaults
+        )
     }
 
     private func row(
-        _ title: String, value: Binding<Double?>, unit: String = "", save: @escaping () -> Void
+        _ title: String, _ value: Binding<Double?>, _ save: @escaping () -> Void,
+        _ unit: String = ""
     ) -> some View {
         GridRow {
             Text(title).gridColumnAlignment(.trailing)
             slider(
                 Binding(
                     get: { value.wrappedValue ?? 0 },
-                    set: { value.wrappedValue = Double(Int($0.rounded())) })
+                    set: { value.wrappedValue = Double(Int($0.rounded())) }
+                )
             ) { editing in
                 if !editing {
                     save()
@@ -95,11 +99,14 @@ struct AudioView: View {
     }
 
     @ViewBuilder
-    private func slider(_ value: Binding<Double>, changed: @escaping (Bool) -> Void) -> some View {
+    private func slider(
+        _ value: Binding<Double>, _ changed: @escaping (Bool) -> Void
+    ) -> some View {
         if #available(macOS 26, iOS 26, *) {
             Slider(
                 value: value, in: -12...12, neutralValue: 0, label: { EmptyView() },
-                onEditingChanged: changed)
+                onEditingChanged: changed
+            )
         } else {
             Slider(value: value, in: -12...12, onEditingChanged: changed)
         }

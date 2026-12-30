@@ -15,7 +15,7 @@ struct ToolsScreen: View {
     }
 
     private func tool(
-        _ title: String, _ symbol: String, @ViewBuilder content: @escaping () -> some View
+        _ title: String, _ symbol: String, @ViewBuilder _ content: @escaping () -> some View
     ) -> some View {
         NavigationLink {
             Screen(title: title, content: content)

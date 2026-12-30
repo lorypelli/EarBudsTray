@@ -28,11 +28,11 @@ final class TonePlayer {
 
     private var engine: AVAudioEngine?
 
-    func play(_ tone: Tone, on address: String?) throws {
+    func play(_ tone: Tone, _ address: String?) throws {
         stop()
         let engine = AVAudioEngine()
         let player = AVAudioPlayerNode()
-        try engine.selectOutput(address: address)
+        try engine.selectOutput(address)
         let buffer = makeBuffer(tone)
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: buffer.format)
@@ -61,39 +61,41 @@ final class TonePlayer {
     private func makeBuffer(_ tone: Tone) -> AVAudioPCMBuffer {
         switch tone {
         case .cleaning:
-            makeBuffer(channels: 1, seconds: 1) { sin(2 * .pi * 165 * $1) }
+            makeBuffer(1, 1) { sin(2 * .pi * 165 * $1) }
         case .sides:
-            makeBuffer(channels: 2, seconds: 2.4) { channel, time in
+            makeBuffer(2, 2.4) { channel, time in
                 let starts = channel == 0 ? [0] : [1.2, 1.6]
-                let volume = starts.map { envelope(time - $0, length: 0.25) }.reduce(0, +)
+                let volume = starts.map { envelope(time - $0, 0.25) }.reduce(0, +)
                 return Self.listeningLevel * volume * sin(2 * .pi * 880 * time)
             }
         case .sweep:
-            makeBuffer(channels: 1, seconds: tone.seconds) {
+            makeBuffer(1, tone.seconds) {
                 let ratio = 20000.0 / 20
                 let phase =
                     2 * .pi * 20 * tone.seconds / log(ratio) * (pow(ratio, $1 / tone.seconds) - 1)
-                return Self.listeningLevel * envelope($1, length: tone.seconds) * sin(phase)
+                return Self.listeningLevel * envelope($1, tone.seconds) * sin(phase)
             }
         }
     }
 
-    private func envelope(_ time: Double, length: Double) -> Double {
+    private func envelope(_ time: Double, _ length: Double) -> Double {
         max(0, min(1, time / 0.02, (length - time) / 0.02))
     }
 
     private func makeBuffer(
-        channels: AVAudioChannelCount, seconds: Double, sample: (Int, Double) -> Double
+        _ channels: AVAudioChannelCount, _ seconds: Double, _ sample: (Int, Double) -> Double
     ) -> AVAudioPCMBuffer {
         let format = AVAudioFormat(
-            standardFormatWithSampleRate: Self.sampleRate, channels: channels)!
+            standardFormatWithSampleRate: Self.sampleRate, channels: channels
+        )!
         let length = AVAudioFrameCount(Self.sampleRate * seconds)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: length)!
         buffer.frameLength = length
         for channel in 0..<Int(channels) {
             for index in 0..<Int(length) {
                 buffer.floatChannelData![channel][index] = Float(
-                    sample(channel, Double(index) / Self.sampleRate))
+                    sample(channel, Double(index) / Self.sampleRate)
+                )
             }
         }
         return buffer

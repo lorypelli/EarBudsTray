@@ -153,7 +153,7 @@ final class EarbudsStore {
         sendSetting(Attribute(type: 4, data: [mode]))
     }
 
-    func setLedEffect(_ effect: UInt8, for scene: UInt8) {
+    func setLedEffect(_ effect: UInt8, _ scene: UInt8) {
         sendSetting(Attribute(type: 3, data: [scene, effect]))
     }
 
@@ -190,18 +190,18 @@ final class EarbudsStore {
         sendSetting(Attribute(type: 5, data: [enabled ? 2 : 1]))
     }
 
-    func setTouchFunction(_ function: UInt8, for gesture: Gesture) {
+    func setTouchFunction(_ function: UInt8, _ gesture: Gesture) {
         sendSetting(Attribute(type: 2, data: [gesture.side, gesture.action, function]))
     }
 
     func play(_ newTone: Tone) {
         stopTone()
         do {
-            try tonePlayer.play(newTone, on: address)
+            try tonePlayer.play(newTone, address)
             resolve(.playback)
         } catch {
             tonePlayer.releaseOutput()
-            report(t.playbackFailed(error.localizedDescription), as: .playback)
+            report(t.playbackFailed(error.localizedDescription), .playback)
             return
         }
         tone = newTone
@@ -229,7 +229,7 @@ final class EarbudsStore {
         ringing = nil
     }
 
-    func report(_ text: String?, as source: Failure? = nil) {
+    func report(_ text: String?, _ source: Failure? = nil) {
         failure = source
         message = text
     }
@@ -245,8 +245,7 @@ final class EarbudsStore {
         rebooting = nil
     }
 
-    private func after(_ seconds: Double, perform action: @escaping () -> Void) -> Task<Void, Never>
-    {
+    private func after(_ seconds: Double, _ action: @escaping () -> Void) -> Task<Void, Never> {
         Task {
             try? await Task.sleep(for: .seconds(seconds), tolerance: .zero)
             if !Task.isCancelled {
@@ -384,7 +383,7 @@ final class EarbudsStore {
         let code = max(packet.status, result)
         let setting = packet.isCommand ? nil : sentSettings.removeValue(forKey: packet.sequence)
         if code != 0 {
-            report(t.commandRejected(code), as: setting)
+            report(t.commandRejected(code), setting)
             if packet.opcode == Opcode.setSysInfo {
                 requestSysInfo()
             }
@@ -416,7 +415,7 @@ final class EarbudsStore {
             break
         }
         if packet.isCommand && packet.wantsResponse {
-            link.respond(to: packet)
+            link.respond(packet)
         }
     }
 
@@ -442,7 +441,8 @@ final class EarbudsStore {
 
     private func applyAddress(_ data: [UInt8]) {
         let found = data.prefix(6).map { String(format: "%02x", $0) }.joined(
-            separator: "-")
+            separator: "-"
+        )
         address = found
         onEarbudsAddress?(found)
     }
@@ -466,7 +466,8 @@ final class EarbudsStore {
         case 2:
             for index in stride(from: 0, to: attribute.data.count - 2, by: 3) {
                 let gesture = Gesture(
-                    side: attribute.data[index], action: attribute.data[index + 1])
+                    side: attribute.data[index], action: attribute.data[index + 1]
+                )
                 touchFunctions[gesture] = attribute.data[index + 2]
             }
         case 3:
@@ -523,7 +524,8 @@ final class EarbudsStore {
         let entries = Array(data.dropFirst(1 + count * 2))
         presets = stride(from: 0, to: entries.count - count, by: count + 1).map { start in
             EqualizerPreset(
-                id: entries[start], gains: signed(entries[(start + 1)...(start + count)]))
+                id: entries[start], gains: signed(entries[(start + 1)...(start + count)])
+            )
         }
     }
 

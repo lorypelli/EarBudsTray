@@ -68,7 +68,8 @@ struct FindView: View {
         VStack(alignment: .leading, spacing: 10) {
             TargetButtons(
                 isActive: store.ringing != nil, start: store.ring,
-                stop: store.stopRinging)
+                stop: store.stopRinging
+            )
             Text(t.findDescription)
                 .font(.caption)
                 .foregroundStyle(.secondary)

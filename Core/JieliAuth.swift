@@ -13,10 +13,10 @@ nonisolated enum JieliAuth {
     }
 
     static func encrypt(_ challenge: [UInt8]) -> [UInt8] {
-        let first = rounds(schedule(key), challenge, repeatsInput: false)
+        let first = rounds(schedule(key), challenge, false)
         let mixed = zip(first, challenge).map(^)
         let second = mixed.indices.map { address[$0 % address.count] &+ mixed[$0] }
-        return rounds(schedule(offsetKey), second, repeatsInput: true)
+        return rounds(schedule(offsetKey), second, true)
     }
 
     private static func power(_ exponent: Int) -> Int {
@@ -50,7 +50,7 @@ nonisolated enum JieliAuth {
         return keys
     }
 
-    private static func combine(_ left: [UInt8], _ right: [UInt8], xorsMixed: Bool) -> [UInt8] {
+    private static func combine(_ left: [UInt8], _ right: [UInt8], _ xorsMixed: Bool) -> [UInt8] {
         left.indices.map {
             isMixed($0) == xorsMixed ? left[$0] ^ right[$0] : left[$0] &+ right[$0]
         }
@@ -64,23 +64,25 @@ nonisolated enum JieliAuth {
         }
     }
 
-    private static func rounds(_ keys: [[UInt8]], _ input: [UInt8], repeatsInput: Bool) -> [UInt8] {
+    private static func rounds(
+        _ keys: [[UInt8]], _ input: [UInt8], _ repeatsInput: Bool
+    ) -> [UInt8] {
         var state = input
         for round in 0..<8 {
             if repeatsInput && round == 2 {
-                state = combine(state, input, xorsMixed: true)
+                state = combine(state, input, true)
             }
-            state = combine(state, keys[2 * round], xorsMixed: true)
+            state = combine(state, keys[2 * round], true)
             state = state.indices.map {
                 isMixed($0) ? exponential[Int(state[$0])] : logarithm[Int(state[$0])]
             }
-            state = combine(state, keys[2 * round + 1], xorsMixed: false)
+            state = combine(state, keys[2 * round + 1], false)
             state = repeatElement(permutation, count: 3).reduce(state) { value, order in
                 let diffused = diffuse(value)
                 return order.map { diffused[$0] }
             }
             state = diffuse(state)
         }
-        return combine(state, keys[16], xorsMixed: true)
+        return combine(state, keys[16], true)
     }
 }
