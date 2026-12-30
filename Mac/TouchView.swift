@@ -37,16 +37,11 @@ struct TouchView: View {
     }
 
     private func picker(_ gesture: Gesture) -> some View {
-        Picker(
-            "\(gesture.side == 1 ? t.left : t.right) \(gesture.actionName)",
-            selection: Binding(
-                get: { store.touchFunctions[gesture] ?? 0 },
-                set: { store.setTouchFunction($0, for: gesture) }
-            )
+        ValuePicker(
+            title: "\(gesture.side == 1 ? t.left : t.right) \(gesture.actionName)",
+            options: Gesture.functions, selection: store.touchFunctions[gesture]
         ) {
-            ForEach(Gesture.functions, id: \.key) { function in
-                Text(function.value).tag(function.key)
-            }
+            store.setTouchFunction($0, for: gesture)
         }
         .labelsHidden()
         .controlSize(.small)

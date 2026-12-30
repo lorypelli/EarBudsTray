@@ -9,10 +9,20 @@ struct AudioView: View {
             HStack {
                 Text(t.audioPreset)
                 Spacer()
+                let selected = store.presets.first { $0.id == store.presetID }?.id
                 Picker(
                     t.audioPreset,
-                    selection: Binding(get: { store.presetID }, set: { store.selectPreset($0) })
+                    selection: Binding(
+                        get: { selected },
+                        set: {
+                            if let id = $0 {
+                                store.selectPreset(id)
+                            }
+                        })
                 ) {
+                    if selected == nil {
+                        Text("—").tag(selected)
+                    }
                     ForEach(store.presets) { preset in
                         Text(preset.name).tag(preset.id)
                     }
@@ -21,10 +31,12 @@ struct AudioView: View {
                 .fixedSize()
             }
             Grid(horizontalSpacing: 12, verticalSpacing: 6) {
-                ForEach(Array(zip(store.frequencies, store.gains.indices)), id: \.1) {
-                    frequency, index in
+                let bands =
+                    store.frequencies.isEmpty
+                    ? store.gains.map { _ in "—" } : store.frequencies.map(label)
+                ForEach(Array(zip(bands, store.gains.indices)), id: \.1) { band, index in
                     row(
-                        label(frequency), value: $store.gains[index], unit: " \(t.decibels)",
+                        band, value: $store.gains[index], unit: " \(t.decibels)",
                         save: store.saveGains)
                 }
                 Color.clear
@@ -38,7 +50,8 @@ struct AudioView: View {
                 Spacer()
                 Toggle(
                     t.gameMode,
-                    isOn: Binding(get: { store.isGameMode }, set: { store.setGameMode($0) })
+                    isOn: Binding(
+                        get: { store.isGameMode == true }, set: { store.setGameMode($0) })
                 )
                 .labelsHidden()
                 .toggleStyle(.switch)
@@ -52,13 +65,13 @@ struct AudioView: View {
     }
 
     private func row(
-        _ title: String, value: Binding<Double>, unit: String = "", save: @escaping () -> Void
+        _ title: String, value: Binding<Double?>, unit: String = "", save: @escaping () -> Void
     ) -> some View {
         GridRow {
             Text(title).gridColumnAlignment(.trailing)
             slider(
                 Binding(
-                    get: { value.wrappedValue },
+                    get: { value.wrappedValue ?? 0 },
                     set: { value.wrappedValue = Double(Int($0.rounded())) })
             ) { editing in
                 if !editing {
@@ -68,7 +81,9 @@ struct AudioView: View {
             .accessibilityLabel(title)
             Text((-12.0).formatted() + unit)
                 .hidden()
-                .overlay(alignment: .trailing) { Text(value.wrappedValue.formatted() + unit) }
+                .overlay(alignment: .trailing) {
+                    Text(value.wrappedValue.map { $0.formatted() + unit } ?? "—")
+                }
                 .gridColumnAlignment(.trailing)
         }
         .font(.caption)

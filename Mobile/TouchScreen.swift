@@ -19,16 +19,10 @@ struct TouchScreen: View {
     }
 
     private func picker(_ title: String, _ gesture: Gesture) -> some View {
-        Picker(
-            title,
-            selection: Binding(
-                get: { store.touchFunctions[gesture] ?? 0 },
-                set: { store.setTouchFunction($0, for: gesture) }
-            )
+        ValuePicker(
+            title: title, options: Gesture.functions, selection: store.touchFunctions[gesture]
         ) {
-            ForEach(Gesture.functions, id: \.key) { function in
-                Text(function.value).tag(function.key)
-            }
+            store.setTouchFunction($0, for: gesture)
         }
     }
 }

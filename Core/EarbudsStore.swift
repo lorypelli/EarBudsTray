@@ -12,8 +12,8 @@ final class EarbudsStore {
     private(set) var charger: Battery?
     private(set) var presets: [EqualizerPreset] = []
     private(set) var frequencies: [Int] = []
-    private(set) var presetID: UInt8 = 0
-    private(set) var isGameMode = false
+    private(set) var presetID: UInt8?
+    private(set) var isGameMode: Bool?
     private(set) var isInCall = false
     private(set) var isRemembering = false
     private(set) var touchFunctions: [Gesture: UInt8] = [:]
@@ -35,9 +35,9 @@ final class EarbudsStore {
     @ObservationIgnored var onEarbudsLose: (() -> Void)?
     @ObservationIgnored var onEarbudsReboot: (() -> Void)?
     @ObservationIgnored var onEarbudsForget: (() -> Void)?
-    var gains = [Double](repeating: 0, count: 10)
-    var bass = 0.0
-    var treble = 0.0
+    var gains = [Double?](repeating: nil, count: 10)
+    var bass: Double?
+    var treble: Double?
 
     private static let touchDefaults: [UInt8] = [
         1, 1, 10, 2, 1, 9,
@@ -93,7 +93,8 @@ final class EarbudsStore {
     }
 
     var gestures: [Gesture] {
-        touchFunctions.keys.filter { $0.side == 1 }.sorted { $0.action < $1.action }
+        let actions = Set(touchFunctions.keys.map(\.action)).union(1...4)
+        return actions.sorted().map { Gesture(side: 1, action: $0) }
     }
 
     func refresh() {
@@ -111,6 +112,7 @@ final class EarbudsStore {
         right = nil
         charger = nil
         address = nil
+        forgetSettings()
         onEarbudsForget?()
     }
 
@@ -120,8 +122,9 @@ final class EarbudsStore {
     }
 
     func saveGains() {
-        let match = presets.first { $0.id != EqualizerPreset.customID && $0.gains == gains }
-        sendSystem(equalizer(match?.id ?? EqualizerPreset.customID, gains))
+        let values = gains.map { $0 ?? 0 }
+        let match = presets.first { $0.id != EqualizerPreset.customID && $0.gains == values }
+        sendSystem(equalizer(match?.id ?? EqualizerPreset.customID, values))
     }
 
     func saveBassAndTreble() {
@@ -129,13 +132,14 @@ final class EarbudsStore {
     }
 
     func restoreAudioDefaults() {
-        guard let standard = presets.first(where: { $0.id == 0 }) else { return }
         bass = 0
         treble = 0
-        clearCustomPreset()
-        sendSystem(equalizer(standard.id, standard.gains))
+        if let standard = presets.first(where: { $0.id == 0 }) {
+            clearCustomPreset()
+            sendSystem(equalizer(standard.id, standard.gains))
+        }
         sendSystem(bassAndTreble())
-        if isGameMode {
+        if isGameMode == true {
             setGameMode(false)
         }
     }
@@ -240,7 +244,7 @@ final class EarbudsStore {
 
     private func bassAndTreble() -> Attribute {
         let data = [bass, treble].flatMap { value in
-            withUnsafeBytes(of: Int32(value).bigEndian) { Array($0) }
+            withUnsafeBytes(of: Int32(value ?? 0).bigEndian) { Array($0) }
         }
         return Attribute(type: 11, data: data)
     }
@@ -260,6 +264,19 @@ final class EarbudsStore {
         message = nil
         guard link.send(Opcode.setAdvInfo, attribute.encoded) != nil else { return }
         applyAdv(attribute)
+    }
+
+    private func forgetSettings() {
+        presets = []
+        frequencies = []
+        presetID = nil
+        gains = gains.map { _ in nil }
+        bass = nil
+        treble = nil
+        isGameMode = nil
+        touchFunctions = [:]
+        appliedSystem = [:]
+        skippedEcho = nil
     }
 
     private func requestBattery() {
@@ -398,10 +415,11 @@ final class EarbudsStore {
         appliedSystem[attribute.type] = attribute
         switch attribute.type {
         case 4 where attribute.data.count == 11:
+            let values = signed(attribute.data.dropFirst())
             presetID = attribute.data[0]
-            gains = signed(attribute.data.dropFirst())
+            gains = values
             if let index = presets.firstIndex(where: { $0.id == presetID }) {
-                presets[index].gains = gains
+                presets[index].gains = values
             }
         case 11 where attribute.data.count == 8:
             bass = signedWord(attribute.data.prefix(4))
