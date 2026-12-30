@@ -131,6 +131,7 @@ nonisolated extension Strings {
         slowFlash: "慢速闪烁",
         information: "信息",
         firmware: "固件",
+        bootloader: "引导程序",
         chip: "芯片",
         protocolVersion: "协议",
         address: "地址"

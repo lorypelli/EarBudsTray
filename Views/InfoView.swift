@@ -5,6 +5,7 @@ struct InfoView: View {
 
     var body: some View {
         row(t.firmware, store.firmware)
+        row(t.bootloader, store.bootloader)
         row(t.chip, store.chip)
         row(t.protocolVersion, store.protocolVersion)
         row(

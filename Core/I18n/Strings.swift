@@ -132,6 +132,7 @@ nonisolated struct Strings: Sendable {
     let slowFlash: String
     let information: String
     let firmware: String
+    let bootloader: String
     let chip: String
     let protocolVersion: String
     let address: String

@@ -23,6 +23,7 @@ final class EarbudsStore {
     private(set) var microphone: UInt8?
     private(set) var ledEffects: [UInt8: UInt8] = [:]
     private(set) var firmware: String?
+    private(set) var bootloader: String?
     private(set) var chip: String?
     private(set) var protocolVersion: String?
     private(set) var message: String? {
@@ -302,6 +303,7 @@ final class EarbudsStore {
         microphone = nil
         ledEffects = [:]
         firmware = nil
+        bootloader = nil
         chip = nil
         protocolVersion = nil
     }
@@ -410,10 +412,13 @@ final class EarbudsStore {
         case 2:
             applyAddress(data)
         case 5 where data.count >= 2:
-            let digits = data.prefix(2).flatMap { [$0 >> 4, $0 & 0x0F] }
-            firmware = digits.map { "\($0)" }.joined(separator: ".")
+            let code = number(data.prefix(2))
+            firmware = String(format: "%d.%02d", code / 100 % 100, code % 100)
         case 6:
             chip = data.first.map(Chip.name)
+        case 7 where data.count >= 2:
+            let digits = data.prefix(2).flatMap { [$0 >> 4, $0 & 0x0F] }
+            bootloader = digits.map { "\($0)" }.joined(separator: ".")
         default:
             break
         }
