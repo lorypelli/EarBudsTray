@@ -136,6 +136,7 @@ nonisolated extension Strings {
         slowFlash: "Parpadeo lento",
         information: "Información",
         firmware: "Firmware",
+        deviceVersion: "Versión del dispositivo",
         bootloader: "Cargador de arranque",
         chip: "Chip",
         protocolVersion: "Protocolo",

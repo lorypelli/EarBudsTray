@@ -131,6 +131,7 @@ nonisolated extension Strings {
         slowFlash: "遅い点滅",
         information: "情報",
         firmware: "ファームウェア",
+        deviceVersion: "デバイスバージョン",
         bootloader: "ブートローダー",
         chip: "チップ",
         protocolVersion: "プロトコル",

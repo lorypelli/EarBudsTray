@@ -137,6 +137,7 @@ nonisolated extension Strings {
         slowFlash: "Slow flashing",
         information: "Information",
         firmware: "Firmware",
+        deviceVersion: "Device version",
         bootloader: "Bootloader",
         chip: "Chip",
         protocolVersion: "Protocol",

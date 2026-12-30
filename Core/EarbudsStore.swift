@@ -23,6 +23,7 @@ final class EarbudsStore {
     private(set) var microphone: UInt8?
     private(set) var ledEffects: [UInt8: UInt8] = [:]
     private(set) var firmware: String?
+    var deviceVersion: String?
     private(set) var bootloader: String?
     private(set) var chip: String?
     private(set) var protocolVersion: String?
@@ -122,6 +123,7 @@ final class EarbudsStore {
         right = nil
         charger = nil
         address = nil
+        deviceVersion = nil
         forgetSettings()
         report(nil)
         onEarbudsForget?()

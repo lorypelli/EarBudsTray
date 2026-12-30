@@ -138,6 +138,7 @@ nonisolated extension Strings {
         slowFlash: "Clignotement lent",
         information: "Informations",
         firmware: "Micrologiciel",
+        deviceVersion: "Version de l’appareil",
         bootloader: "Chargeur d’amorçage",
         chip: "Puce",
         protocolVersion: "Protocole",

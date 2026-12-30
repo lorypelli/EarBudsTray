@@ -11,6 +11,8 @@ final class AudioConnection: NSObject {
     }
 
     private static let pageTimeout: BluetoothHCIPageTimeout = 8000
+    private static let deviceIDService: BluetoothSDPUUID16 = 0x1200
+    private static let versionAttribute: BluetoothSDPServiceAttributeID = 0x0203
     private static let countdownTail = Duration.milliseconds(150)
     private static let countdownLength: TimeInterval = 3
     private static let cooldownLength: TimeInterval = 2
@@ -47,6 +49,7 @@ final class AudioConnection: NSObject {
         let device = address.flatMap { IOBluetoothDevice(addressString: $0) }
         let wasConnected = isConnected
         isConnected = device?.isConnected() == true
+        store.deviceVersion = device.flatMap(version)
         store.resolve(isConnected ? .connection : .disconnection)
         if wasConnected != isConnected {
             isArriving = isConnected && !store.isReachable
@@ -55,6 +58,14 @@ final class AudioConnection: NSObject {
             }
             react()
         }
+    }
+
+    private func version(_ device: IOBluetoothDevice) -> String? {
+        let service = IOBluetoothSDPUUID(uuid16: Self.deviceIDService)
+        let record = device.getServiceRecord(for: service)
+        let element = record?.getAttributeDataElement(Self.versionAttribute)
+        guard let value = element?.getNumberValue()?.intValue else { return nil }
+        return String(format: "%x.%x.%x", value >> 8, value >> 4 & 0x0F, value & 0x0F)
     }
 
     private func react() {

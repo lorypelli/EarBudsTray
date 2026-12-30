@@ -136,6 +136,7 @@ nonisolated extension Strings {
         slowFlash: "Медленное мигание",
         information: "Сведения",
         firmware: "Прошивка",
+        deviceVersion: "Версия устройства",
         bootloader: "Загрузчик",
         chip: "Чип",
         protocolVersion: "Протокол",
