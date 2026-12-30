@@ -52,6 +52,9 @@ final class AudioConnection: NSObject {
         }
         if wasConnected != isConnected {
             isArriving = isConnected && !store.isReachable
+            if !isConnected {
+                store.stopTone()
+            }
             react()
         }
     }
@@ -98,6 +101,9 @@ final class AudioConnection: NSObject {
     private func change(open: Bool) {
         cancel()
         failure = nil
+        if !open {
+            store.stopTone()
+        }
         phase = .switching(open)
         work = Task {
             let isDone = await setConnection(open: open)
