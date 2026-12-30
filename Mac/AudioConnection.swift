@@ -4,10 +4,12 @@ import Observation
 @Observable
 final class AudioConnection: NSObject {
     private static let pageTimeout: BluetoothHCIPageTimeout = 8000
+    private static let countdownTail = Duration.milliseconds(150)
 
     private(set) var isConnected = false
     private(set) var target: Bool?
-    private(set) var countdown: Int?
+    private(set) var countdown: ClosedRange<Date>?
+    private(set) var cooldown: ClosedRange<Date>?
     private(set) var failure: String?
     private(set) var address: String?
     private(set) var isSettling = false
@@ -17,6 +19,7 @@ final class AudioConnection: NSObject {
     @ObservationIgnored private var pendingAttempt: Task<Void, Never>?
     @ObservationIgnored private var awayTimer: Task<Void, Never>?
     @ObservationIgnored private var settleTimer: Task<Void, Never>?
+    @ObservationIgnored private var cooldownTimer: Task<Void, Never>?
 
     init(store: EarbudsStore) {
         self.store = store
@@ -39,6 +42,9 @@ final class AudioConnection: NSObject {
         let device = address.flatMap { IOBluetoothDevice(addressString: $0) }
         let wasConnected = isConnected
         isConnected = device?.isConnected() == true
+        if !wasConnected && isConnected {
+            coolDown()
+        }
         if wasConnected && !isConnected && target == nil {
             settle()
         }
@@ -58,18 +64,42 @@ final class AudioConnection: NSObject {
         }
     }
 
+    private func coolDown() {
+        cooldownTimer?.cancel()
+        cooldown = interval(lasting: 1)
+        let connection = pendingAttempt
+        cooldownTimer = Task {
+            await connection?.value
+            if Task.isCancelled { return }
+            let wait = interval(lasting: 1)
+            cooldown = wait
+            await finish(wait)
+            if !Task.isCancelled {
+                cooldown = nil
+            }
+        }
+    }
+
+    private func interval(lasting seconds: TimeInterval) -> ClosedRange<Date> {
+        let now = Date.now
+        return now...now.addingTimeInterval(seconds)
+    }
+
+    private func finish(_ wait: ClosedRange<Date>) async {
+        let remaining = Duration.seconds(wait.upperBound.timeIntervalSinceNow)
+        try? await Task.sleep(for: remaining + Self.countdownTail)
+    }
+
     private func begin() {
         awayTimer?.cancel()
         refresh()
         guard !isHeld, !isConnected, target == nil else { return }
         cancelPendingAttempt()
-        countdown = 3
+        let wait = interval(lasting: 3)
+        countdown = wait
         pendingAttempt = Task {
-            while let seconds = countdown, seconds > 0 {
-                try? await Task.sleep(for: .seconds(1))
-                if Task.isCancelled { return }
-                countdown = seconds - 1
-            }
+            await finish(wait)
+            if Task.isCancelled { return }
             while !store.isReady || address == nil {
                 try? await Task.sleep(for: .milliseconds(200))
                 if Task.isCancelled { return }
