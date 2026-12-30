@@ -33,6 +33,7 @@ final class AudioConnection: NSObject {
         store.onEarbudsAddress = { [weak self] in self?.learn($0) }
         store.onEarbudsLose = { [weak self] in self?.lose() }
         store.onEarbudsReboot = { [weak self] in self?.reset() }
+        store.onEarbudsForget = { [weak self] in self?.forget() }
         IOBluetoothDevice.register(
             forConnectNotifications: self, selector: #selector(deviceConnected(_:device:)))
     }
@@ -163,6 +164,14 @@ final class AudioConnection: NSObject {
                 isHeld = false
             }
         }
+    }
+
+    private func forget() {
+        reset()
+        awayTimer?.cancel()
+        isHeld = false
+        address = nil
+        isConnected = false
     }
 
     private func setConnection(open: Bool) async -> Bool {

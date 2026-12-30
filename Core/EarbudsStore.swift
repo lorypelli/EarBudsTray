@@ -34,6 +34,7 @@ final class EarbudsStore {
     @ObservationIgnored var onEarbudsAddress: ((String) -> Void)?
     @ObservationIgnored var onEarbudsLose: (() -> Void)?
     @ObservationIgnored var onEarbudsReboot: (() -> Void)?
+    @ObservationIgnored var onEarbudsForget: (() -> Void)?
     var gains = [Double](repeating: 0, count: 10)
     var bass = 0.0
     var treble = 0.0
@@ -109,6 +110,8 @@ final class EarbudsStore {
         left = nil
         right = nil
         charger = nil
+        address = nil
+        onEarbudsForget?()
     }
 
     func selectPreset(_ id: UInt8) {
