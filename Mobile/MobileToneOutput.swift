@@ -1,7 +1,7 @@
 import AVFoundation
 
-extension TonePlayer {
-    func selectOutput(_ engine: AVAudioEngine, address: String?) throws {
+extension AVAudioEngine {
+    func selectOutput(address: String?) throws {
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback)
         try session.setActive(true)
@@ -15,7 +15,9 @@ extension TonePlayer {
             throw ToneError.outputNotFound
         }
     }
+}
 
+extension TonePlayer {
     func releaseOutput() {
         try? AVAudioSession.sharedInstance().setActive(
             false, options: .notifyOthersOnDeactivation)

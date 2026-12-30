@@ -32,7 +32,7 @@ final class TonePlayer {
         stop()
         let engine = AVAudioEngine()
         let player = AVAudioPlayerNode()
-        try selectOutput(engine, address: address)
+        try engine.selectOutput(address: address)
         let buffer = makeBuffer(tone)
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: buffer.format)

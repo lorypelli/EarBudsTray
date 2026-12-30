@@ -135,8 +135,8 @@ final class AudioConnection: NSObject {
             IOBluetoothDevice(addressString: address)?.openConnection(
                 self, withPageTimeout: Self.pageTimeout, authenticationRequired: false)
         } else {
-            await Task.detached {
-                _ = IOBluetoothDevice(addressString: address)?.closeConnection()
+            await Task.detached { () -> Void in
+                IOBluetoothDevice(addressString: address)?.closeConnection()
             }.value
         }
         let deadline = ContinuousClock.now + .seconds(6)
@@ -154,7 +154,7 @@ final class AudioConnection: NSObject {
     }
 
     @objc nonisolated private func deviceConnected(
-        _ notification: IOBluetoothUserNotification, device: IOBluetoothDevice
+        _: IOBluetoothUserNotification, device: IOBluetoothDevice
     ) {
         guard let connected = device.addressString else { return }
         Task { await watch(connected) }
@@ -167,8 +167,7 @@ final class AudioConnection: NSObject {
         Task { await refresh() }
     }
 
-    @objc nonisolated private func connectionComplete(_ device: IOBluetoothDevice, status: IOReturn)
-    {
+    @objc nonisolated private func connectionComplete(_: IOBluetoothDevice, status: IOReturn) {
         Task { await refresh() }
     }
 }

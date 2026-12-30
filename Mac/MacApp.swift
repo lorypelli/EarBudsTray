@@ -25,7 +25,7 @@ struct EarBudsTrayApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationDidBecomeActive(_ notification: Notification) {
+    func applicationDidBecomeActive(_: Notification) {
         NSApp.hide(nil)
     }
 }

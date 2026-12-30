@@ -121,7 +121,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     }
 
     func centralManager(
-        _ central: CBCentralManager, didDiscover found: CBPeripheral,
+        _: CBCentralManager, didDiscover found: CBPeripheral,
         advertisementData: [String: Any], rssi: NSNumber
     ) {
         let data = advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data ?? Data()
@@ -131,7 +131,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
         }
     }
 
-    func centralManager(_ central: CBCentralManager, didConnect connected: CBPeripheral) {
+    func centralManager(_: CBCentralManager, didConnect connected: CBPeripheral) {
         startedAt = .now
         hasFailed = false
         onStateChange?(.connecting, connected.name)
@@ -139,13 +139,13 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     }
 
     func centralManager(
-        _ central: CBCentralManager, didFailToConnect failed: CBPeripheral, error: Error?
+        _: CBCentralManager, didFailToConnect failed: CBPeripheral, error: Error?
     ) {
         close(.failed(t.connectionFailed))
     }
 
     func centralManager(
-        _ central: CBCentralManager, didDisconnectPeripheral lost: CBPeripheral, error: Error?
+        _: CBCentralManager, didDisconnectPeripheral lost: CBPeripheral, error: Error?
     ) {
         if lost == peripheral {
             close(.disconnected)
@@ -190,7 +190,7 @@ final class EarbudsLink: NSObject, CBCentralManagerDelegate,
     }
 
     func peripheral(
-        _ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic,
+        _: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic,
         error: Error?
     ) {
         buffer += characteristic.value ?? Data()
