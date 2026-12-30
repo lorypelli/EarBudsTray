@@ -68,8 +68,11 @@ struct MenuView: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(store.name).font(.headline)
-                Text(status).font(.caption).foregroundStyle(.secondary)
+                StableText(text: store.name, variants: [" "])
+                    .font(.headline)
+                StableText(text: status, variants: [" "])
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Spacer()
             #if DEBUG

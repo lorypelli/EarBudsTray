@@ -2,14 +2,19 @@ import SwiftUI
 
 struct Confirmation: View {
     let message: String
+    var variants: [String] = []
     let action: String
     let confirm: () -> Void
     let cancel: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(message, systemImage: "exclamationmark.triangle.fill")
-                .font(.caption)
+            Label {
+                StableText(text: message, variants: variants)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill")
+            }
+            .font(.caption)
             HStack {
                 Spacer()
                 Button(t.cancel, action: cancel)

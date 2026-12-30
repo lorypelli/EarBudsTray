@@ -12,6 +12,7 @@ struct PowerView: View {
         if case .power(let action) = store.pending {
             Confirmation(
                 message: action == .restart ? t.restartMessage : t.powerOffMessage,
+                variants: [t.restartMessage, t.powerOffMessage],
                 action: action == .restart ? t.restart : t.powerOff
             ) {
                 store.reboot(action)

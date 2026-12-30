@@ -10,8 +10,11 @@ struct CleanView: View {
             } stop: {
                 store.stopTone()
             }
-            Text(isCleaning ? t.cleaning : t.cleanDescription)
-                .font(.caption)
+            StableText(
+                text: isCleaning ? t.cleaning : t.cleanDescription,
+                variants: [t.cleaning, t.cleanDescription]
+            )
+            .font(.caption)
             Text(t.turnUpVolume)
                 .font(.caption)
                 .foregroundStyle(.secondary)
