@@ -15,7 +15,7 @@ A macOS menu bar app, also for iPhone and iPad, that shows the battery of J53 Bl
 - **Device:** rename, lights, firmware information, restart, power off or change earbuds.
 - **Launch at login** (macOS only).
 
-Volume, noise control, microphone, lights and power off are always shown, but have no effect on earbuds whose firmware does not support them, such as the J53 used for testing.
+Volume is the system one, so it works with any earbuds. Noise control, microphone, lights and power off are always shown, but have no effect on earbuds whose firmware does not support them, such as the J53 used for testing.
 
 ## Requirements
 

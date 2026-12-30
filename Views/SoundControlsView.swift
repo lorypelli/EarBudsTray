@@ -5,20 +5,7 @@ struct SoundControlsView: View {
 
     var body: some View {
         Group {
-            HStack {
-                Text(t.volume)
-                Slider(
-                    value: Binding(
-                        get: { store.volume ?? 0 }, set: { store.volume = $0.rounded() }),
-                    in: 0...store.maxVolume
-                ) { editing in
-                    if !editing {
-                        store.saveVolume()
-                    }
-                }
-                .accessibilityLabel(t.volume)
-                Text(store.volume?.formatted() ?? "—").monospacedDigit()
-            }
+            VolumeRow()
             OptionPicker(
                 title: t.noiseControl, options: NoiseMode.all, selection: store.noiseMode,
                 select: store.setNoiseMode)

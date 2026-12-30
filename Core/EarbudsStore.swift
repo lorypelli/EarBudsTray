@@ -25,7 +25,6 @@ final class EarbudsStore {
     private(set) var firmware: String?
     private(set) var chip: String?
     private(set) var protocolVersion: String?
-    private(set) var maxVolume = EarbudsStore.defaultMaxVolume
     private(set) var message: String? {
         didSet {
             messageTimer?.cancel()
@@ -45,9 +44,6 @@ final class EarbudsStore {
     var gains = [Double?](repeating: nil, count: 10)
     var bass: Double?
     var treble: Double?
-    var volume: Double?
-
-    private static let defaultMaxVolume = 16.0
 
     private static let touchDefaults: [UInt8] = [
         1, 1, 10, 2, 1, 9,
@@ -140,11 +136,6 @@ final class EarbudsStore {
 
     func saveBassAndTreble() {
         sendSystem(bassAndTreble())
-    }
-
-    func saveVolume() {
-        guard let volume else { return }
-        sendSystem(Attribute(type: 1, data: [UInt8(volume)]))
     }
 
     func setNoiseMode(_ mode: UInt8) {
@@ -306,8 +297,6 @@ final class EarbudsStore {
         touchFunctions = [:]
         appliedSystem = [:]
         skippedEcho = nil
-        volume = nil
-        maxVolume = Self.defaultMaxVolume
         noiseMode = nil
         noiseSettings = [:]
         microphone = nil
@@ -326,7 +315,7 @@ final class EarbudsStore {
     }
 
     private func requestSysInfo() {
-        link.send(Opcode.getSysInfo, [0xFF, 0x00, 0x00, 0xF8, 0x12])
+        link.send(Opcode.getSysInfo, [0xFF, 0x00, 0x00, 0xF8, 0x10])
     }
 
     private func update(_ newState: LinkState, _ deviceName: String?) {
@@ -418,8 +407,6 @@ final class EarbudsStore {
         switch attribute.type {
         case 0:
             protocolVersion = data.first.map { "\($0 >> 4).\($0 & 0x0F)" }
-        case 1 where data.count > 2 && data[2] > 0:
-            maxVolume = Double(data[2])
         case 2:
             applyAddress(data)
         case 5 where data.count >= 2:
@@ -477,8 +464,6 @@ final class EarbudsStore {
     private func applySys(_ attribute: Attribute) {
         appliedSystem[attribute.type] = attribute
         switch attribute.type {
-        case 1:
-            volume = attribute.data.first.map(Double.init)
         case 4 where attribute.data.count == 11:
             let values = signed(attribute.data.dropFirst())
             presetID = attribute.data[0]
