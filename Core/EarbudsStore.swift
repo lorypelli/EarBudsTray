@@ -282,6 +282,7 @@ final class EarbudsStore {
     }
 
     private func apply(_ newState: LinkState, _ deviceName: String?) {
+        let isNewlyReady = state != .ready && newState == .ready
         if (state == .ready) != (newState == .ready) {
             pending = nil
         }
@@ -292,7 +293,7 @@ final class EarbudsStore {
         let isPresent = newState == .connecting || newState == .ready
         state = newState
         isDropping = false
-        if isPresent && !wasPresent {
+        if isNewlyReady {
             onEarbudsConnect?()
         } else if wasPresent && !isPresent {
             onEarbudsLose?()
