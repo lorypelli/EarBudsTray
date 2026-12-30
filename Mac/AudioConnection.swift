@@ -3,22 +3,28 @@ import Observation
 
 @Observable
 final class AudioConnection: NSObject {
+    enum Phase: Equatable {
+        case idle
+        case waiting(ClosedRange<Date>)
+        case switching(Bool)
+        case settling(ClosedRange<Date>)
+    }
+
     private static let pageTimeout: BluetoothHCIPageTimeout = 8000
     private static let countdownTail = Duration.milliseconds(150)
+    private static let countdownLength: TimeInterval = 3
     private static let cooldownLength: TimeInterval = 2
 
     private(set) var isConnected = false
-    private(set) var target: Bool?
-    private(set) var countdown: ClosedRange<Date>?
-    private(set) var cooldown: ClosedRange<Date>?
+    private(set) var isArriving = false
+    private(set) var phase = Phase.idle
     private(set) var failure: String?
     private(set) var address: String?
 
     @ObservationIgnored private let store: EarbudsStore
     @ObservationIgnored private var isHeld = false
-    @ObservationIgnored private var pendingAttempt: Task<Void, Never>?
+    @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var awayTimer: Task<Void, Never>?
-    @ObservationIgnored private var cooldownTimer: Task<Void, Never>?
 
     init(store: EarbudsStore) {
         self.store = store
@@ -26,57 +32,105 @@ final class AudioConnection: NSObject {
         store.onEarbudsConnect = { [weak self] in self?.begin() }
         store.onEarbudsAddress = { [weak self] in self?.learn($0) }
         store.onEarbudsLose = { [weak self] in self?.lose() }
+        store.onEarbudsReboot = { [weak self] in self?.reset() }
         IOBluetoothDevice.register(
             forConnectNotifications: self, selector: #selector(deviceConnected(_:device:)))
     }
 
     func request(open: Bool) {
-        cancelPendingAttempt()
         awayTimer?.cancel()
         isHeld = !open
-        pendingAttempt = Task { await attempt(open: open) }
+        change(open: open)
     }
 
     func refresh() {
         let device = address.flatMap { IOBluetoothDevice(addressString: $0) }
         let wasConnected = isConnected
         isConnected = device?.isConnected() == true
-        if wasConnected != isConnected {
-            if isConnected || target != nil || store.isReachable {
-                coolDown()
-            } else {
-                cooldownTimer?.cancel()
-                cooldown = nil
-            }
-        }
         if isConnected && failure == t.audioUnreachable {
             failure = nil
         }
+        if wasConnected != isConnected {
+            isArriving = isConnected && !store.isReachable
+            react()
+        }
     }
 
-    private func coolDown() {
-        cooldownTimer?.cancel()
-        if let countdown {
-            cancelPendingAttempt()
-            cooldown = countdown
-            cooldownTimer = Task { await hold(countdown) }
+    private func react() {
+        if case .switching = phase { return }
+        if !store.isReachable || !isConnected && store.rebooting != nil {
+            cancel()
             return
         }
-        cooldown = interval(lasting: Self.cooldownLength)
-        let connection = pendingAttempt
-        cooldownTimer = Task {
-            await connection?.value
-            if Task.isCancelled { return }
-            await hold(interval(lasting: Self.cooldownLength))
+        switch phase {
+        case .waiting(let wait): settle(wait)
+        case .idle: settle(interval(lasting: Self.cooldownLength))
+        case .switching, .settling: break
         }
     }
 
-    private func hold(_ wait: ClosedRange<Date>) async {
-        cooldown = wait
-        await finish(wait)
-        if !Task.isCancelled {
-            cooldown = nil
+    private func begin() {
+        awayTimer?.cancel()
+        refresh()
+        if case .switching = phase { return }
+        if isConnected {
+            if phase == .idle {
+                settle(interval(lasting: Self.cooldownLength))
+            }
+            return
         }
+        guard !isHeld else { return }
+        cancel()
+        let wait = interval(lasting: Self.countdownLength)
+        phase = .waiting(wait)
+        work = Task {
+            await finish(wait)
+            if Task.isCancelled { return }
+            phase = .idle
+            while address == nil {
+                try? await Task.sleep(for: .milliseconds(200))
+                if Task.isCancelled { return }
+            }
+            change(open: true)
+        }
+    }
+
+    private func change(open: Bool) {
+        cancel()
+        failure = nil
+        phase = .switching(open)
+        work = Task {
+            let isDone = await setConnection(open: open)
+            if Task.isCancelled { return }
+            if isDone {
+                settle(interval(lasting: Self.cooldownLength))
+            } else {
+                phase = .idle
+                failure = open ? t.audioUnreachable : t.disconnectFailed
+            }
+        }
+    }
+
+    private func settle(_ wait: ClosedRange<Date>) {
+        cancel()
+        phase = .settling(wait)
+        work = Task {
+            await finish(wait)
+            if !Task.isCancelled {
+                phase = .idle
+            }
+        }
+    }
+
+    private func cancel() {
+        work?.cancel()
+        phase = .idle
+    }
+
+    private func reset() {
+        cancel()
+        failure = nil
+        isArriving = false
     }
 
     private func interval(lasting seconds: TimeInterval) -> ClosedRange<Date> {
@@ -89,33 +143,13 @@ final class AudioConnection: NSObject {
         try? await Task.sleep(for: remaining + Self.countdownTail, tolerance: .zero)
     }
 
-    private func begin() {
-        awayTimer?.cancel()
-        refresh()
-        guard !isHeld, !isConnected, target == nil else { return }
-        cancelPendingAttempt()
-        let wait = interval(lasting: 3)
-        countdown = wait
-        pendingAttempt = Task {
-            await finish(wait)
-            if Task.isCancelled { return }
-            countdown = nil
-            while !isConnected && (!store.isReady || address == nil) {
-                try? await Task.sleep(for: .milliseconds(200))
-                if Task.isCancelled { return }
-            }
-            await attempt(open: true)
-        }
-    }
-
     private func learn(_ found: String) {
         address = found
         refresh()
     }
 
     private func lose() {
-        cancelPendingAttempt()
-        failure = nil
+        reset()
         awayTimer?.cancel()
         awayTimer = Task {
             try? await Task.sleep(for: .seconds(10))
@@ -125,22 +159,8 @@ final class AudioConnection: NSObject {
         }
     }
 
-    private func cancelPendingAttempt() {
-        pendingAttempt?.cancel()
-        countdown = nil
-    }
-
-    private func attempt(open: Bool) async {
-        failure = nil
-        if await !setConnection(open: open) && !Task.isCancelled {
-            failure = open ? t.audioUnreachable : t.disconnectFailed
-        }
-    }
-
     private func setConnection(open: Bool) async -> Bool {
         guard let address else { return false }
-        target = open
-        defer { target = nil }
         refresh()
         if isConnected == open {
             return true

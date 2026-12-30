@@ -76,26 +76,23 @@ struct ConnectionButton: View {
     }
 
     private var isDisabled: Bool {
-        let isUnreachable = !store.isReachable && !audio.isConnected
-        let isBusy = audio.countdown != nil || audio.target != nil || audio.cooldown != nil
-        return isUnreachable || isBusy || audio.address == nil
+        let isBusy = audio.phase != .idle || store.rebooting != nil
+        return !store.isReachable || isBusy || audio.address == nil
     }
 
     private var wait: ClosedRange<Date>? {
-        if let countdown = audio.countdown {
-            return countdown
+        switch audio.phase {
+        case .waiting(let wait), .settling(let wait): wait
+        case .idle, .switching: nil
         }
-        return audio.target == nil ? audio.cooldown : nil
     }
 
     private var title: String {
-        if audio.countdown != nil {
-            return t.connect
+        switch audio.phase {
+        case .waiting: t.connect
+        case .switching(let open): open ? t.connecting : t.disconnecting
+        case .idle, .settling: audio.isConnected && store.isReachable ? t.disconnect : t.connect
         }
-        if let target = audio.target {
-            return target ? t.connecting : t.disconnecting
-        }
-        return audio.isConnected ? t.disconnect : t.connect
     }
 }
 

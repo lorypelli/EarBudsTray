@@ -33,6 +33,7 @@ final class EarbudsStore {
     @ObservationIgnored var onEarbudsConnect: (() -> Void)?
     @ObservationIgnored var onEarbudsAddress: ((String) -> Void)?
     @ObservationIgnored var onEarbudsLose: (() -> Void)?
+    @ObservationIgnored var onEarbudsReboot: (() -> Void)?
     var gains = [Double](repeating: 0, count: 10)
     var bass = 0.0
     var treble = 0.0
@@ -149,6 +150,7 @@ final class EarbudsStore {
         endReboot()
         rebooting = action
         rebootTimer = after(30) { [weak self] in self?.rebooting = nil }
+        onEarbudsReboot?()
     }
 
     func setGameMode(_ enabled: Bool) {
@@ -282,7 +284,7 @@ final class EarbudsStore {
     }
 
     private func apply(_ newState: LinkState, _ deviceName: String?) {
-        let isNewlyReady = state != .ready && newState == .ready
+        let isNewlyReady = newState == .ready && (state != .ready || rebooting == .restart)
         if (state == .ready) != (newState == .ready) {
             pending = nil
         }

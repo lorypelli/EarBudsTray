@@ -61,7 +61,7 @@ struct MenuView: View {
 
     private var status: String {
         let isReconnecting =
-            store.state == .disconnected && store.isRemembering && audio.isConnected
+            store.state == .disconnected && store.isRemembering && audio.isArriving
         return isReconnecting ? t.connecting : store.statusText
     }
 
