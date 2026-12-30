@@ -41,6 +41,9 @@ final class AudioConnection: NSObject {
         let device = address.flatMap { IOBluetoothDevice(addressString: $0) }
         let wasConnected = isConnected
         isConnected = device?.isConnected() == true
+        if isConnected && countdown != nil {
+            cancelPendingAttempt()
+        }
         if wasConnected != isConnected {
             coolDown()
         }
@@ -85,11 +88,11 @@ final class AudioConnection: NSObject {
         pendingAttempt = Task {
             await finish(wait)
             if Task.isCancelled { return }
-            while !store.isReady || address == nil {
+            countdown = nil
+            while !isConnected && (!store.isReady || address == nil) {
                 try? await Task.sleep(for: .milliseconds(200))
                 if Task.isCancelled { return }
             }
-            countdown = nil
             await attempt(open: true)
         }
     }
