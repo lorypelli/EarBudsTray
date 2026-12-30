@@ -74,7 +74,7 @@ nonisolated extension Strings {
         allowInSettings: "在“设置”中允许",
         launchAtLoginFailed: { "无法设置“登录时打开”：\($0)" },
         disconnectFailed: "断开连接失败",
-        audioUnreachable: "音频未连接：请确认耳机未在其他设备上使用",
+        audioUnreachable: "音频连接失败",
         gesture: "手势",
         audioPreset: "音频预置",
         bass: "低音",

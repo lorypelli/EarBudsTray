@@ -76,7 +76,7 @@ nonisolated extension Strings {
         allowInSettings: "Разрешить в Настройках",
         launchAtLoginFailed: { "Не удалось настроить «Открывать при входе»: \($0)" },
         disconnectFailed: "Не удалось отключить",
-        audioUnreachable: "Звук не подключён: проверьте, не заняты ли наушники",
+        audioUnreachable: "Не удалось подключить звук",
         gesture: "Жест",
         audioPreset: "Набор настроек звука",
         bass: "Низкие частоты",

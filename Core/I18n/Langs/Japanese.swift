@@ -74,7 +74,7 @@ nonisolated extension Strings {
         allowInSettings: "“設定”で許可",
         launchAtLoginFailed: { "“ログイン時に開く”を設定できませんでした：\($0)" },
         disconnectFailed: "接続解除できませんでした",
-        audioUnreachable: "オーディオを接続できません。他で使用されていないか確認してください",
+        audioUnreachable: "オーディオを接続できませんでした",
         gesture: "ジェスチャ",
         audioPreset: "オーディオプリセット",
         bass: "低音",

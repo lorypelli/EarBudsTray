@@ -76,7 +76,7 @@ nonisolated extension Strings {
         allowInSettings: "Allow in Settings",
         launchAtLoginFailed: { "Open at login failed: \($0)" },
         disconnectFailed: "Disconnect failed",
-        audioUnreachable: "Audio not connected: check they are not in use elsewhere",
+        audioUnreachable: "Audio connection failed",
         gesture: "Gesture",
         audioPreset: "Audio preset",
         bass: "Bass",
