@@ -76,7 +76,7 @@ struct ConnectionButton: View {
     }
 
     private var isDisabled: Bool {
-        let isUnreachable = !store.isReady && !audio.isConnected
+        let isUnreachable = !store.isReachable && !audio.isConnected
         let isBusy = audio.countdown != nil || audio.target != nil || audio.cooldown != nil
         return isUnreachable || isBusy || audio.address == nil
     }

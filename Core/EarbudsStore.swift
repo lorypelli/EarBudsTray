@@ -28,6 +28,7 @@ final class EarbudsStore {
         }
     }
     private(set) var rebooting: PowerAction?
+    private var isDropping = false
     var pending: PendingAction?
     @ObservationIgnored var onEarbudsConnect: (() -> Void)?
     @ObservationIgnored var onEarbudsAddress: ((String) -> Void)?
@@ -75,6 +76,8 @@ final class EarbudsStore {
     }
 
     var isReady: Bool { state == .ready }
+
+    var isReachable: Bool { isReady && !isDropping }
 
     var isLocked: Bool { pending != nil || tone != nil || ringing != nil }
 
@@ -270,6 +273,7 @@ final class EarbudsStore {
         dropTimer?.cancel()
         let isReadyDrop = state == .ready && [.disconnected, .connecting].contains(newState)
         if isReadyDrop || state == .connecting && newState == .disconnected {
+            isDropping = newState == .disconnected
             let grace = isReadyDrop && newState == .disconnected ? 0.5 : 2
             dropTimer = after(grace) { [weak self] in self?.apply(newState, deviceName) }
             return
@@ -287,6 +291,7 @@ final class EarbudsStore {
         let wasPresent = state == .connecting || state == .ready
         let isPresent = newState == .connecting || newState == .ready
         state = newState
+        isDropping = false
         if isPresent && !wasPresent {
             onEarbudsConnect?()
         } else if wasPresent && !isPresent {

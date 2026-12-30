@@ -41,11 +41,13 @@ final class AudioConnection: NSObject {
         let device = address.flatMap { IOBluetoothDevice(addressString: $0) }
         let wasConnected = isConnected
         isConnected = device?.isConnected() == true
-        if isConnected && countdown != nil {
-            cancelPendingAttempt()
-        }
         if wasConnected != isConnected {
-            coolDown()
+            if isConnected || target != nil || store.isReachable {
+                coolDown()
+            } else {
+                cooldownTimer?.cancel()
+                cooldown = nil
+            }
         }
         if isConnected && failure == t.audioUnreachable {
             failure = nil
@@ -54,17 +56,26 @@ final class AudioConnection: NSObject {
 
     private func coolDown() {
         cooldownTimer?.cancel()
+        if let countdown {
+            cancelPendingAttempt()
+            cooldown = countdown
+            cooldownTimer = Task { await hold(countdown) }
+            return
+        }
         cooldown = interval(lasting: Self.cooldownLength)
         let connection = pendingAttempt
         cooldownTimer = Task {
             await connection?.value
             if Task.isCancelled { return }
-            let wait = interval(lasting: Self.cooldownLength)
-            cooldown = wait
-            await finish(wait)
-            if !Task.isCancelled {
-                cooldown = nil
-            }
+            await hold(interval(lasting: Self.cooldownLength))
+        }
+    }
+
+    private func hold(_ wait: ClosedRange<Date>) async {
+        cooldown = wait
+        await finish(wait)
+        if !Task.isCancelled {
+            cooldown = nil
         }
     }
 
