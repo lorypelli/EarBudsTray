@@ -76,12 +76,11 @@ struct MenuView: View {
             }
             Spacer()
             #if DEBUG
-                HStack {
-                    QuitReleaseButton()
-                    Label("Debug", systemImage: "hammer.fill")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                }
+                QuitReleaseButton()
+                Image(systemName: "hammer.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .accessibilityLabel("Debug")
             #endif
             ConnectionButton()
             if store.isInCall {
