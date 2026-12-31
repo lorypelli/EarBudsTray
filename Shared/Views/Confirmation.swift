@@ -17,8 +17,8 @@ struct Confirmation: View {
             .font(.caption)
             HStack {
                 Spacer()
-                Button(t.cancel, action: cancel)
-                Button(action, action: confirm)
+                Button(t.cancel) { cancel() }
+                Button(action) { confirm() }
                     .buttonStyle(.borderedProminent)
             }
         }
