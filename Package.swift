@@ -25,6 +25,7 @@ let package = Package(
             dependencies: [.product(name: "SkipFuseUI", package: "skip-fuse-ui")],
             path: "Shared",
             exclude: ["Core/InfoPlist.json"],
+            resources: [.copy("Resources")],
             swiftSettings: settings,
             linkerSettings: [.unsafeFlags(["-L\(simpleBle)/lib"], android)]
                 + ["simplecble", "simpleble", "android", "log"].map {
