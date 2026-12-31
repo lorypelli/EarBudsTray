@@ -92,7 +92,7 @@ struct TargetButtons: View {
             }
             .disabled(store.isLocked)
             Spacer()
-            Button(t.stop, action: stop)
+            Button(t.stop) { stop() }
                 .disabled(!isActive)
         }
         if case .play(let target) = store.pending {
