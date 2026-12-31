@@ -24,7 +24,19 @@ android {
         minSdk = 31
         ndk.abiFilters.add("arm64-v8a")
     }
+    packaging {
+        dex.useLegacyPackaging = true
+        jniLibs.useLegacyPackaging = true
+    }
     buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
         debug {
             applicationIdSuffix = ".debug"
             manifestPlaceholders["PRODUCT_NAME"] =
