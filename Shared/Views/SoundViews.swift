@@ -34,13 +34,15 @@ struct TestView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Group {
-                    Button("\(t.left) / \(t.right)") { store.play(.sides) }
-                    Button(t.sweep) { store.play(.sweep) }
+            SoundButtons {
+                HStack {
+                    Group {
+                        Button("\(t.left) / \(t.right)") { store.play(.sides) }
+                        Button(t.sweep) { store.play(.sweep) }
+                    }
+                    .disabled(store.isLocked)
+                    Spacer()
                 }
-                .disabled(store.isLocked)
-                Spacer()
                 Button(t.stop) { store.stopTone() }
                     .disabled(store.tone != .sides && store.tone != .sweep)
             }
@@ -84,14 +86,16 @@ struct TargetButtons: View {
     let stop: () -> Void
 
     var body: some View {
-        HStack {
-            Group {
-                Button(t.both) { store.pending = .play(.both) }
-                Button(t.left) { store.pending = .play(.left) }
-                Button(t.right) { store.pending = .play(.right) }
+        SoundButtons {
+            HStack {
+                Group {
+                    Button(t.both) { store.pending = .play(.both) }
+                    Button(t.left) { store.pending = .play(.left) }
+                    Button(t.right) { store.pending = .play(.right) }
+                }
+                .disabled(store.isLocked)
+                Spacer()
             }
-            .disabled(store.isLocked)
-            Spacer()
             Button(t.stop) { stop() }
                 .disabled(!isActive)
         }
@@ -105,5 +109,17 @@ struct TargetButtons: View {
                 store.pending = nil
             }
         }
+    }
+}
+
+struct SoundButtons<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        #if os(Android)
+            VStack(alignment: .leading) { content }
+        #else
+            HStack { content }
+        #endif
     }
 }
