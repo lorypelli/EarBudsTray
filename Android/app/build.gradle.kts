@@ -24,6 +24,13 @@ android {
         minSdk = 31
         ndk.abiFilters.add("arm64-v8a")
     }
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["PRODUCT_NAME"] =
+                "${defaultConfig.manifestPlaceholders["PRODUCT_NAME"]} Debug"
+        }
+    }
 }
 
 dependencies {

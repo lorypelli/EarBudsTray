@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_body_start">#ff9142</color>
+    <color name="icon_body_end">#dd5f16</color>
+    <color name="icon_tip_start">#ffc7ab</color>
+    <color name="icon_tip_end">#eaa084</color>
+    <color name="icon_stroke">#6b2d1c</color>
+</resources>
