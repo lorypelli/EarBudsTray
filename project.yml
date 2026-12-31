@@ -10,7 +10,7 @@ targets:
         sources:
             - AppIcon.icon
             - AppIconDebug.icon
-            - { path: Shared, excludes: [Core/InfoPlist.json, Skip] }
+            - { path: Shared, excludes: [Core/InfoPlist.json, Resources, Skip] }
             - { path: Mac, destinationFilters: [macOS] }
             - { path: Mobile, destinationFilters: [iOS] }
         info:

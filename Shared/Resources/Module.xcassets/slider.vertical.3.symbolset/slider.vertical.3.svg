@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <g id="Guides">
+        <line id="Baseline-M" x1="0" x2="24" y1="20.455" y2="20.455"/>
+        <line id="Capline-M" x1="0" x2="24" y1="3.545" y2="3.545"/>
+    </g>
+    <g id="Symbols">
+        <g id="Regular-M">
+            <path d="M5.05 20V12.65H3V11.15H8.6V12.65H6.55V20H5.05ZM5.05 9.65V4H6.55V9.65H5.05ZM9.2 8.625V7.125H11.25V4H12.75V7.125H14.8V8.625H9.2ZM11.25 20V10.125H12.75V20H11.25ZM17.45 20V16.825H15.4V15.325H21V16.825H18.95V20H17.45ZM17.45 13.825V4H18.95V13.825H17.45Z"/>
+        </g>
+    </g>
+</svg>
