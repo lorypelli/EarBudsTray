@@ -6,26 +6,32 @@ struct Screen<Content: View>: View {
     var needsEarbuds = true
     @ViewBuilder let content: Content
 
+    private var isWaiting: Bool { needsEarbuds && !store.isReady }
+
     var body: some View {
-        Group {
+        Form {
+            if store.rebooting == nil && !isWaiting {
+                content
+            }
+        }
+        .buttonStyle(.bordered)
+        .overlay {
             if let action = store.rebooting {
                 ProgressView(action == .restart ? t.restarting : t.poweringOff)
-            } else if needsEarbuds && !store.isReady {
+            } else if isWaiting {
                 VStack(spacing: 12) {
                     Image(systemName: "earbuds").font(.largeTitle)
                     Text(store.statusText).font(.headline)
                 }
                 .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                Form { content }
-                    .buttonStyle(.bordered)
             }
         }
         .navigationTitle(title)
         .safeAreaInset(edge: .bottom) {
             if let message = store.message {
                 Text(message).font(.caption).foregroundStyle(.red).padding()
+                    .background(in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal)
             }
         }
     }
