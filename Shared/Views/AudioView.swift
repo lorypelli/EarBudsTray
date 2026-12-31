@@ -31,20 +31,22 @@ struct AudioView: View {
                 .fixedSize()
                 .disabled(store.presetID == nil || store.presets.isEmpty)
             }
-            Grid(horizontalSpacing: 12, verticalSpacing: 6) {
+            VStack(spacing: 6) {
                 let bands =
                     store.frequencies.isEmpty
                     ? store.gains.map { _ in "—" } : store.frequencies.map(label)
+                let titles = bands + [t.bass, t.treble]
                 ForEach(Array(zip(bands, store.gains.indices)), id: \.1) { band, index in
                     row(
-                        band, $store.gains[index], store.saveGains, " \(t.decibels)"
+                        band, titles,
+                        Binding(get: { store.gains[index] }, set: { store.gains[index] = $0 }),
+                        store.saveGains, " \(t.decibels)"
                     )
                 }
                 Color.clear
                     .frame(height: 2)
-                    .gridCellUnsizedAxes(.horizontal)
-                row(t.bass, $store.bass, store.saveBassAndTreble)
-                row(t.treble, $store.treble, store.saveBassAndTreble)
+                row(t.bass, titles, $store.bass, store.saveBassAndTreble)
+                row(t.treble, titles, $store.treble, store.saveBassAndTreble)
             }
             HStack {
                 Text(t.gameMode)
@@ -70,51 +72,36 @@ struct AudioView: View {
     }
 
     private func row(
-        _ title: String, _ value: Binding<Double?>, _ save: @escaping () -> Void,
-        _ unit: String = ""
+        _ title: String, _ titles: [String], _ value: Binding<Double?>,
+        _ save: @escaping () -> Void, _ unit: String = ""
     ) -> some View {
-        GridRow {
-            Text(title).gridColumnAlignment(.trailing)
-            slider(
-                Binding(
+        HStack(spacing: 12) {
+            StableText(text: title, variants: titles, alignment: .trailing)
+                .fixedSize()
+            EqualizerSlider(
+                value: Binding(
                     get: { value.wrappedValue ?? 0 },
                     set: { value.wrappedValue = Double(Int($0.rounded())) }
-                )
-            ) { editing in
-                if !editing {
-                    save()
-                }
-            }
-            .accessibilityLabel(title)
+                ),
+                save: save
+            )
+            .spokenLabel(title)
             .disabled(value.wrappedValue == nil)
-            Text((-12.0).formatted() + unit)
-                .hidden()
-                .overlay(alignment: .trailing) {
-                    Text(value.wrappedValue.map { $0.formatted() + unit } ?? "")
-                }
-                .gridColumnAlignment(.trailing)
+            StableText(
+                text: value.wrappedValue.map { $0.formatted() + unit } ?? "",
+                variants: [(-12.0).formatted() + " \(t.decibels)"], alignment: .trailing
+            )
+            .fixedSize()
         }
         .font(.caption)
-        .monospacedDigit()
-    }
-
-    @ViewBuilder
-    private func slider(
-        _ value: Binding<Double>, _ changed: @escaping (Bool) -> Void
-    ) -> some View {
-        if #available(macOS 26, iOS 26, *) {
-            Slider(
-                value: value, in: -12...12, neutralValue: 0, label: { EmptyView() },
-                onEditingChanged: changed
-            )
-        } else {
-            Slider(value: value, in: -12...12, onEditingChanged: changed)
-        }
+        .tabularDigits()
     }
 
     private func label(_ frequency: Int) -> String {
-        frequency < 1000
-            ? "\(frequency) \(t.hertz)"
-            : "\((Double(frequency) / 1000).formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: language)))) \(t.kilohertz)"
+        guard frequency >= 1000 else { return "\(frequency) \(t.hertz)" }
+        let style = FloatingPointFormatStyle<Double>.number
+            .precision(.fractionLength(0...1))
+            .locale(Locale(identifier: language))
+        return "\((Double(frequency) / 1000).formatted(style)) \(t.kilohertz)"
     }
 }

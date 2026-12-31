@@ -17,7 +17,8 @@ jobs:
         runs-on: macos-latest
         steps:
             - uses: actions/checkout@v7
-            - run: make setup generate
+            - run: brew install xcodegen
+            - run: make generate
             - run: xcodebuild -configuration Release
             - uses: apple-actions/import-codesign-certs@v7
               with:
@@ -34,7 +35,8 @@ jobs:
         runs-on: macos-latest
         steps:
             - uses: actions/checkout@v7
-            - run: make setup generate
+            - run: brew install xcodegen
+            - run: make generate
             - run: xcodebuild -configuration Release -sdk iphoneos
             - run: ditto build/Release-iphoneos/EarBudsTray.app build/Payload/EarBudsTray.app
             - run: zip -qry EarBudsTray.ipa Payload
@@ -44,8 +46,31 @@ jobs:
                   name: ios
                   path: build/EarBudsTray.ipa
 
+    android:
+        runs-on: macos-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: skiptools/actions/setup-skip@v1
+              with:
+                  install-swift-android-sdk: true
+            - run: make android-release
+              env:
+                  SKIP_EXPORT_ARCHS: aarch64
+            - run: base64 -d <<< "$SIGNING_CERTIFICATE" > "$RUNNER_TEMP/certificate.p12"
+              env:
+                  SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+            - run: echo "APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)" >> "$GITHUB_ENV"
+            - run: $APKSIGNER sign --ks "$RUNNER_TEMP/certificate.p12" --ks-pass env:SIGNING_PASSWORD --out EarBudsTray.apk .build/Android/app/outputs/apk/release/app-release-unsigned.apk
+              env:
+                  SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: android
+                  path: EarBudsTray.apk
+
     release:
-        needs: [macos, ios]
+        if: github.ref == 'refs/heads/main'
+        needs: [macos, ios, android]
         runs-on: ubuntu-latest
         steps:
             - uses: actions/download-artifact@v8
@@ -55,7 +80,7 @@ jobs:
               with:
                   name: ${{ steps.date.outputs.version }}
                   tag_name: ${{ steps.date.outputs.version }}
-                  files: macos/EarBudsTray.dmg, ios/EarBudsTray.ipa
+                  files: macos/EarBudsTray.dmg, ios/EarBudsTray.ipa, android/EarBudsTray.apk
                   fail_on_unmatched_files: true
             - uses: actions/checkout@v7
               with:

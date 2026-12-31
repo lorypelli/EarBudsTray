@@ -1,22 +1,32 @@
 import SwiftUI
 
 struct CallBadge: View {
+    private static let frame = 33
+    private static let period = 1200
+
+    @State private var phase = 0.0
+
     var body: some View {
         HStack(spacing: 6) {
-            TimelineView(.animation) { context in
-                RingingPhone(
-                    size: 16,
-                    phase: context.date.timeIntervalSinceReferenceDate
-                        .truncatingRemainder(dividingBy: 1.2) / 1.2
-                )
-            }
-            .foregroundStyle(.green)
+            RingingPhone(size: 16, phase: phase)
+                .foregroundStyle(.green)
             Text(t.inCall)
         }
         .font(.caption.weight(.semibold))
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background(.green.opacity(0.15), in: Capsule())
+        .task {
+            await ring()
+        }
+    }
+
+    private func ring() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(Self.frame))
+            phase = (phase + Double(Self.frame) / Double(Self.period))
+                .truncatingRemainder(dividingBy: 1)
+        }
     }
 }
 

@@ -10,17 +10,17 @@ targets:
         sources:
             - AppIcon.icon
             - AppIconDebug.icon
-            - { path: Core, excludes: [InfoPlist.json] }
-            - Views
+            - { path: Shared, excludes: [Core/InfoPlist.json, Skip] }
             - { path: Mac, destinationFilters: [macOS] }
             - { path: Mobile, destinationFilters: [iOS] }
         info:
             path: Info.plist
             properties:
                 UIBackgroundModes: [bluetooth-central]
-                CFBundleLocalizations: [en, it, de, es, fr, ja, pt, ru, zh-Hans, zh-Hant]
+                CFBundleLocalizations:
+                    [en, it, de, es, fr, ja, pt, ru, zh-Hans, zh-Hant]
         postBuildScripts:
-            - script: xcstringstool compile Core/InfoPlist.json -o "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+            - script: xcstringstool compile Shared/Core/InfoPlist.json -o "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
               basedOnDependencyAnalysis: false
         settings:
             base:
@@ -32,7 +32,7 @@ targets:
                 CODE_SIGNING_ALLOWED[config=Release][sdk=iphoneos*]: NO
                 DEVELOPMENT_TEAM[sdk=iphoneos*]: ${DEVELOPMENT_TEAM}
                 MARKETING_VERSION: ${VERSION}
-                CURRENT_PROJECT_VERSION: $(MARKETING_VERSION)
+                CURRENT_PROJECT_VERSION: ${BUILD_NUMBER}
                 CONFIGURATION_BUILD_DIR: $(PROJECT_DIR)/build/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)
                 GENERATE_INFOPLIST_FILE: YES
                 INFOPLIST_KEY_LSUIElement: YES

@@ -23,7 +23,7 @@ struct InfoView: View {
             Spacer()
             Text(value ?? "—")
                 .foregroundStyle(.secondary)
-                .textSelection(.enabled)
+                .selectableText()
         }
     }
 }

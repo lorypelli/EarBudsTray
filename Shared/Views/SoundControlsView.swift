@@ -5,7 +5,9 @@ struct SoundControlsView: View {
 
     var body: some View {
         Group {
-            VolumeRow()
+            #if !SWIFT_PACKAGE
+                VolumeRow()
+            #endif
             OptionPicker(
                 title: t.noiseControl, options: NoiseMode.all, selection: store.noiseMode,
                 select: store.setNoiseMode

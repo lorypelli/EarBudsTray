@@ -139,9 +139,14 @@ nonisolated struct Strings: Sendable {
     let address: String
 }
 
+#if os(iOS) || os(macOS)
+    nonisolated private let preferredLanguages = Bundle.main.preferredLocalizations
+#else
+    nonisolated private let preferredLanguages = Locale.preferredLanguages
+#endif
+
 nonisolated let language =
-    Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en").language.languageCode?
-    .identifier ?? "en"
+    Locale(identifier: preferredLanguages.first ?? "en").language.languageCode?.identifier ?? "en"
 
 nonisolated let t: Strings =
     [

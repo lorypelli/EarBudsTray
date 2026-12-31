@@ -1,6 +1,10 @@
 import Foundation
 import Observation
 
+#if os(Android)
+    import SkipFuseUI
+#endif
+
 @Observable
 final class EarbudsStore {
     private(set) var state = LinkState.disconnected

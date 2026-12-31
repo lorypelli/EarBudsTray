@@ -1,7 +1,31 @@
-.DS_Store
+# Swift
 .build/
+*.resolved
+*.swiftmodule
+*.swiftdoc
+*.swiftsourceinfo
+*.swiftdeps
+*.d
+*.dia
+*.o
+
+# Xcode
 *.xcodeproj/
 *.plist
 build/
 DerivedData/
+
+# Gradle
+.gradle/
+
+# IDE
+.vscode/
+
+# macOS
+.DS_Store
+
+# Kotlin
+.kotlin/
+
+# Environment
 .env

@@ -1,0 +1,31 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.android.application)
+    id("skip-build-plugin")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.fromTarget(libs.versions.jvm.get())
+    }
+}
+
+android {
+    namespace = "ear.buds.tray"
+    compileSdk = libs.versions.android.sdk.compile.get().toInt()
+    compileOptions {
+        val jvm = JavaVersion.toVersion(libs.versions.jvm.get())
+        sourceCompatibility = jvm
+        targetCompatibility = jvm
+    }
+    defaultConfig {
+        minSdk = 31
+        ndk.abiFilters.add("arm64-v8a")
+    }
+}
+
+dependencies {
+    implementation(files(rootDir.resolveSibling(".build/simpleble/simpledroidbridge-release.aar")))
+}

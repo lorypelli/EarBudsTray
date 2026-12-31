@@ -11,7 +11,12 @@ struct Screen<Content: View>: View {
             if let action = store.rebooting {
                 ProgressView(action == .restart ? t.restarting : t.poweringOff)
             } else if needsEarbuds && !store.isReady {
-                ContentUnavailableView(store.statusText, systemImage: "earbuds")
+                VStack(spacing: 12) {
+                    Image(systemName: "earbuds").font(.largeTitle)
+                    Text(store.statusText).font(.headline)
+                }
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Form { content }
                     .buttonStyle(.bordered)

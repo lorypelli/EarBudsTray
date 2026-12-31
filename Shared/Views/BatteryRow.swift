@@ -34,7 +34,7 @@ struct BatteryTile: View {
                     if battery?.isStale == true {
                         Image(systemName: "clock")
                     }
-                    Text(battery.map { percentage($0.level) } ?? "—").monospacedDigit()
+                    Text(battery.map { percentage($0.level) } ?? "—").tabularDigits()
                 }
             }
             .foregroundStyle(battery?.isStale == true ? .secondary : .primary)
@@ -47,7 +47,7 @@ struct BatteryTile: View {
                 .overlay {
                     if battery?.isStale != false {
                         Capsule()
-                            .strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1, dash: [3]))
+                            .stroke(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [3]))
                             .frame(maxWidth: 90, maxHeight: 8)
                     }
                 }

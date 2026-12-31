@@ -1,1 +1,5 @@
+brew "biome"
+brew "ktfmt"
+brew "skip"
+brew "swift-format"
 brew "xcodegen"
