@@ -5,6 +5,7 @@
         android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation" />
     <application
+        android:icon="@mipmap/ic_launcher"
         android:label="${PRODUCT_NAME}"
         android:name=".AndroidAppMain">
         <activity
