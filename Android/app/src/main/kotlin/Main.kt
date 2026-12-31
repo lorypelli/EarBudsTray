@@ -3,6 +3,7 @@ package ear.buds.tray
 import android.Manifest
 import android.app.Application
 import android.os.Bundle
+import android.system.Os
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -10,6 +11,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
+import java.util.Locale
 import skip.foundation.ProcessInfo
 import skip.ui.ColorScheme
 import skip.ui.ComposeContext
@@ -19,6 +21,7 @@ import skip.ui.UIApplication
 class AndroidAppMain : Application() {
     override fun onCreate() {
         super.onCreate()
+        Os.setenv("LANG", Locale.getDefault().toLanguageTag(), true)
         ProcessInfo.launch(applicationContext)
     }
 }

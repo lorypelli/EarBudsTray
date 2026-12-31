@@ -142,7 +142,8 @@ nonisolated struct Strings: Sendable {
 #if os(iOS) || os(macOS)
     nonisolated private let preferredLanguages = Bundle.main.preferredLocalizations
 #else
-    nonisolated private let preferredLanguages = Locale.preferredLanguages
+    nonisolated private let preferredLanguages =
+        ProcessInfo.processInfo.environment["LANG"].map { [$0] } ?? []
 #endif
 
 nonisolated let language =
