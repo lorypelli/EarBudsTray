@@ -15,16 +15,16 @@ public struct EarBudsTrayRootView: View {
     import CSimpleBLE
 
     @_cdecl("Java_ear_buds_tray_MainActivity_prepareBluetooth")
-    nonisolated func prepareBluetooth(
+    package nonisolated func prepareBluetooth(
         _ environment: UnsafeMutablePointer<JNIEnv?>, _: UnsafeMutableRawPointer
     ) {
         var machine: UnsafeMutablePointer<JavaVM?>?
         guard environment.pointee?.pointee.GetJavaVM(environment, &machine) == JNI_OK else {
             return
         }
-        simpleble_advanced_android_set_jvm(machine, nil)
+        checked { simpleble_advanced_android_set_jvm(machine, $0) }
         var adapters: UnsafeMutableRawPointer?
-        simpleble_adapter_get_adapters(&adapters, nil)
+        checked { simpleble_adapter_get_adapters(&adapters, $0) }
         simpleble_adapter_list_release(adapters)
     }
 #endif

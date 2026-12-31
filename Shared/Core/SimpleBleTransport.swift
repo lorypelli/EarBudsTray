@@ -237,7 +237,7 @@
     }
 
     @discardableResult
-    private nonisolated func checked<Value>(
+    nonisolated func checked<Value>(
         _ call: (UnsafeMutablePointer<OpaquePointer?>) -> Value
     ) -> Value? {
         var error: OpaquePointer?
