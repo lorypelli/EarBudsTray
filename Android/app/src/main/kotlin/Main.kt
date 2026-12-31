@@ -34,7 +34,11 @@ class MainActivity : AppCompatActivity() {
         System.loadLibrary("EarBudsTray")
         prepareBluetooth()
         requestPermissions(
-            arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT),
+            arrayOf(
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ),
             0,
         )
         UIApplication.launch(this)
