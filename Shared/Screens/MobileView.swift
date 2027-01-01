@@ -11,24 +11,38 @@ struct MobileView: View {
     var body: some View {
         TabView(selection: $page) {
             Tab(t.home, systemImage: "house", value: .home) {
-                NavigationStack { HomeScreen() }
+                stack { HomeScreen() }
             }
             Tab(t.audio, systemImage: "slider.vertical.3", value: .audio) {
-                NavigationStack { AudioScreen() }
+                stack { AudioScreen() }
             }
             Tab(t.touch, systemImage: "hand.tap", value: .touch) {
-                NavigationStack { TouchScreen() }
+                stack { TouchScreen() }
             }
             Tab(t.tools, systemImage: "wrench.and.screwdriver", value: .tools) {
-                NavigationStack { ToolsScreen() }
+                stack { ToolsScreen() }
             }
             Tab(t.device, systemImage: "gearshape", value: .device) {
-                NavigationStack { DeviceScreen() }
+                stack { DeviceScreen() }
             }
         }
         .minimumScaleFactor(0.7)
+        #if os(Android)
+            .lineLimit(1)
+            .tabViewTransitions { _ in .init(.none) }
+        #endif
         .onChange(of: page) { store.leaveScreen() }
         .onAppear { store.refresh() }
+    }
+
+    private func stack(@ViewBuilder _ content: () -> some View) -> some View {
+        NavigationStack(root: content)
+            #if os(Android)
+                .lineLimit(nil)
+                .navigationStackTransitions {
+                    $0.copy(transition: .slideIn, popTransition: .slideOut)
+                }
+            #endif
     }
 }
 
