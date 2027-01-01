@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <title>drop</title>
     <g id="Guides">
         <line id="Baseline-M" x1="0" x2="24" y1="20.455" y2="20.455"/>
         <line id="Capline-M" x1="0" x2="24" y1="3.545" y2="3.545"/>
