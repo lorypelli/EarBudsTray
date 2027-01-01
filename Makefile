@@ -24,7 +24,7 @@ android android-release: export ANDROID_HOME = $(HOME)/Library/Android/sdk
 android: simpleble
 	@gradle -p Android assembleDebug
 android-release: simpleble
-	@gradle -p Android assembleRelease
+	@gradle -p Android assembleRelease --no-build-cache
 secrets:
 	@bash ./scripts/secrets.sh
 secrets-debug:
