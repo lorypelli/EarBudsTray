@@ -40,8 +40,7 @@ struct BatteryTile: View {
             .foregroundStyle(battery?.isStale == true ? .secondary : .primary)
             .font(.headline)
             .frame(minHeight: 18)
-            ProgressView(value: battery?.level ?? 0, total: 100)
-                .tint(color)
+            LevelBar(level: battery?.level ?? 0, color: color)
                 .frame(maxWidth: 90)
                 .opacity(battery == nil ? 0 : 1)
                 .overlay {

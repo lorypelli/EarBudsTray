@@ -29,6 +29,27 @@ extension View {
     }
 }
 
+struct LevelBar: View {
+    let level: Double
+    let color: Color
+
+    var body: some View {
+        #if os(Android)
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.secondary.opacity(0.2))
+                    Capsule().fill(color).frame(width: geometry.size.width * min(level, 100) / 100)
+                }
+                .frame(height: 4)
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 8)
+        #else
+            ProgressView(value: level, total: 100).tint(color)
+        #endif
+    }
+}
+
 struct EqualizerSlider: View {
     @Binding var value: Double
     let save: () -> Void
