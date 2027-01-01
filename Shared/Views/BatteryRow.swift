@@ -23,16 +23,16 @@ struct BatteryTile: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Image(systemName: symbol).font(.title2).frame(minHeight: 24)
+            Image(systemName: symbol).font(.title2).frame(minHeight: 24).accessibilityHidden(true)
             Text(title).font(.caption).foregroundStyle(.secondary)
             ZStack {
-                Image(systemName: "bolt.fill").hidden()
+                Image(systemName: "bolt.fill").hidden().accessibilityHidden(true)
                 HStack(spacing: 2) {
                     if battery?.isCharging == true {
-                        Image(systemName: "bolt.fill")
+                        Image(systemName: "bolt.fill").accessibilityHidden(true)
                     }
                     if battery?.isStale == true {
-                        Image(systemName: "clock")
+                        Image(systemName: "clock").accessibilityHidden(true)
                     }
                     Text(battery.map { percentage($0.level) } ?? "—").tabularDigits()
                 }

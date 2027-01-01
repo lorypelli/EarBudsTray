@@ -21,7 +21,11 @@ struct ToolsScreen: View {
             Screen(title: title, content: content)
                 .onDisappear { store.leaveScreen() }
         } label: {
-            Label(title, systemImage: symbol)
+            Label {
+                Text(title)
+            } icon: {
+                Image(systemName: symbol).accessibilityHidden(true)
+            }
         }
     }
 }

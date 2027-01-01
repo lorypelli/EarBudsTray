@@ -7,7 +7,7 @@ struct StableText: View {
 
     var body: some View {
         ZStack(alignment: alignment) {
-            ForEach(variants, id: \.self) { Text($0).hidden() }
+            ForEach(variants, id: \.self) { Text($0).hidden().accessibilityHidden(true) }
             Text(text)
         }
     }
