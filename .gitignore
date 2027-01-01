@@ -1,6 +1,5 @@
 # Swift
 .build/
-*.resolved
 *.swiftmodule
 *.swiftdoc
 *.swiftsourceinfo

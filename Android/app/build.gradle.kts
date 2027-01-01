@@ -12,6 +12,8 @@ kotlin {
     }
 }
 
+composeCompiler { includeComposeMappingFile.set(false) }
+
 android {
     namespace = "ear.buds.tray"
     compileSdk = libs.versions.android.sdk.compile.get().toInt()
@@ -24,6 +26,7 @@ android {
         minSdk = 31
         ndk.abiFilters.add("arm64-v8a")
     }
+    lint { checkReleaseBuilds = false }
     packaging {
         dex.useLegacyPackaging = true
         jniLibs.useLegacyPackaging = true
