@@ -20,6 +20,15 @@ extension View {
     }
 
     @ViewBuilder
+    func updatedOnChange(_ key: String) -> some View {
+        #if os(Android)
+            androidEquatable(recomposeOverride: key)
+        #else
+            self
+        #endif
+    }
+
+    @ViewBuilder
     func spokenLabel(_ label: String) -> some View {
         #if os(Android)
             self

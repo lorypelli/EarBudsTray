@@ -35,7 +35,9 @@ struct AudioView: View {
                 let bands =
                     store.frequencies.isEmpty
                     ? store.gains.map { _ in "—" } : store.frequencies.map(label)
-                let titles = bands + [t.bass, t.treble]
+                let names = bands + [t.bass, t.treble]
+                let titles = Dictionary(grouping: names) { $0.filter { !$0.isNumber } }.values
+                    .compactMap { $0.max { $0.count < $1.count } }.sorted()
                 ForEach(Array(zip(bands, store.gains.indices)), id: \.1) { band, index in
                     row(
                         band, titles,
@@ -95,6 +97,7 @@ struct AudioView: View {
         }
         .font(.caption)
         .tabularDigits()
+        .updatedOnChange("\(title)\(titles)\(unit)\(value.wrappedValue ?? .infinity)")
     }
 
     private func label(_ frequency: Int) -> String {
