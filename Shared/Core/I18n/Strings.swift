@@ -140,19 +140,30 @@ nonisolated struct Strings: Sendable {
 }
 
 #if os(iOS) || os(macOS)
-    nonisolated private let preferredLanguages = Bundle.main.preferredLocalizations
+    nonisolated private var preferredLanguages: [String] { Bundle.main.preferredLocalizations }
 #else
-    nonisolated private let preferredLanguages =
+    nonisolated private var preferredLanguages: [String] {
         ProcessInfo.processInfo.environment["LANG"].map { [$0] } ?? []
+    }
 #endif
 
-nonisolated let language =
-    Locale(identifier: preferredLanguages.first ?? "en").language.languageCode?.identifier ?? "en"
+nonisolated(unsafe) private(set) var language = deviceLanguage()
+nonisolated(unsafe) private(set) var t = strings(language)
 
-nonisolated let t: Strings =
+nonisolated func reloadLanguage() {
+    language = deviceLanguage()
+    t = strings(language)
+}
+
+nonisolated private func deviceLanguage() -> String {
+    Locale(identifier: preferredLanguages.first ?? "en").language.languageCode?.identifier ?? "en"
+}
+
+nonisolated private func strings(_ language: String) -> Strings {
     [
         "it": .it, "de": .de, "es": .es, "fr": .fr, "ja": .ja, "pt": .pt, "ru": .ru, "zh": .zh,
     ][language] ?? .en
+}
 
 nonisolated func percentage(_ level: Double) -> String {
     (level / 100).formatted(.percent.locale(Locale(identifier: language)))

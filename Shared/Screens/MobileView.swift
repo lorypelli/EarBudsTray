@@ -9,7 +9,7 @@ struct MobileView: View {
     @State private var page = Page.home
 
     var body: some View {
-        TabView(selection: $page) {
+        TabView(selection: selection) {
             Tab(t.home, systemImage: "house", value: .home) {
                 stack { HomeScreen() }
             }
@@ -31,8 +31,18 @@ struct MobileView: View {
             .lineLimit(1)
             .tabViewTransitions { _ in .init(.none) }
         #endif
-        .onChange(of: page) { store.leaveScreen() }
         .onAppear { store.refresh() }
+    }
+
+    private var selection: Binding<Page> {
+        Binding(
+            get: { page },
+            set: {
+                if $0 != page {
+                    page = $0
+                    store.leaveScreen()
+                }
+            })
     }
 
     private func stack(@ViewBuilder _ content: () -> some View) -> some View {
