@@ -1,6 +1,6 @@
 The MIT License (MIT)
 
-Copyright (c) 2026 LoryPelli
+Copyright (c) 2026-2027 LoryPelli
 
 Copyright (c) 2026 JonyBepary (JieliAuth.swift, adapted from OpenRCSP-SDK)
 
