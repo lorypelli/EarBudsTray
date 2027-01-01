@@ -5,8 +5,13 @@ import Observation
     import SkipFuseUI
 #endif
 
+enum Page {
+    case home, audio, touch, tools, device
+}
+
 @Observable
 final class EarbudsStore {
+    var page = Page.home
     private(set) var state = LinkState.disconnected
     private(set) var name = t.earbuds {
         didSet { link.remember(name) }
