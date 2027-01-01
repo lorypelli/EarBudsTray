@@ -1,12 +1,7 @@
 import SwiftUI
 
 struct MobileView: View {
-    private enum Page {
-        case home, audio, touch, tools, device
-    }
-
     @Environment(EarbudsStore.self) private var store
-    @State private var page = Page.home
 
     var body: some View {
         TabView(selection: selection) {
@@ -36,10 +31,10 @@ struct MobileView: View {
 
     private var selection: Binding<Page> {
         Binding(
-            get: { page },
+            get: { store.page },
             set: {
-                if $0 != page {
-                    page = $0
+                if $0 != store.page {
+                    store.page = $0
                     store.leaveScreen()
                 }
             })
