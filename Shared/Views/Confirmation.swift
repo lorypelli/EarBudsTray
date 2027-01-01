@@ -12,7 +12,7 @@ struct Confirmation: View {
             Label {
                 StableText(text: message, variants: variants)
             } icon: {
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true)
             }
             .font(.caption)
             HStack {

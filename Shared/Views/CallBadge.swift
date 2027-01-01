@@ -40,6 +40,7 @@ struct RingingPhone: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: size * 0.72, height: size * 0.72)
+                .accessibilityHidden(true)
             ForEach([0.0, 1.0, 2.0], id: \.self) { index in
                 wave((index + phase) / 3)
             }

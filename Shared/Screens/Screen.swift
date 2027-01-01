@@ -20,7 +20,7 @@ struct Screen<Content: View>: View {
                 ProgressView(action == .restart ? t.restarting : t.poweringOff)
             } else if isWaiting {
                 VStack(spacing: 12) {
-                    Image(systemName: "earbuds").font(.largeTitle)
+                    Image(systemName: "earbuds").font(.largeTitle).accessibilityHidden(true)
                     Text(store.statusText).font(.headline)
                 }
                 .foregroundStyle(.secondary)
