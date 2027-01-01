@@ -28,18 +28,20 @@ private const val UI_SCALE = 0.85f
 class AndroidAppMain : Application() {
     override fun onCreate() {
         super.onCreate()
-        Os.setenv("LANG", Locale.getDefault().toLanguageTag(), true)
         ProcessInfo.launch(applicationContext)
     }
 }
 
 class MainActivity : AppCompatActivity() {
-    private external fun prepareBluetooth()
+    private external fun prepareActivity()
+
+    private external fun refreshEarbuds()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Os.setenv("LANG", Locale.getDefault().toLanguageTag(), true)
         System.loadLibrary("EarBudsTray")
-        prepareBluetooth()
+        prepareActivity()
         requestPermissions(
             arrayOf(
                 Manifest.permission.BLUETOOTH_SCAN,
@@ -70,5 +72,10 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshEarbuds()
     }
 }
