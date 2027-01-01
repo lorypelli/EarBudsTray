@@ -5,7 +5,7 @@ struct SoundControlsView: View {
 
     var body: some View {
         Group {
-            #if !SWIFT_PACKAGE
+            #if !SWIFT_PACKAGE || os(Android)
                 VolumeRow()
             #endif
             OptionPicker(
