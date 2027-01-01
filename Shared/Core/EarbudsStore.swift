@@ -87,6 +87,11 @@ final class EarbudsStore {
                 if ticks.isMultiple(of: 15) {
                     requestBattery()
                 }
+                #if os(Android)
+                    if tone != nil && !tonePlayer.isPlaying {
+                        stopTone()
+                    }
+                #endif
                 try? await Task.sleep(for: .seconds(1))
             }
         }
