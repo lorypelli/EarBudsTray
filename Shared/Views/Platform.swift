@@ -38,7 +38,7 @@ struct LevelBar: View {
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.secondary.opacity(0.2))
-                    Capsule().fill(color).frame(width: geometry.size.width * level / 100)
+                    Capsule().fill(color).frame(width: geometry.size.width * min(level, 100) / 100)
                 }
             }
             .frame(height: 4)
