@@ -6,9 +6,13 @@ struct HomeScreen: View {
     var body: some View {
         Screen(title: store.name, needsEarbuds: false) {
             Section {
-                LabeledContent(t.status, value: store.statusText)
-                if store.isInCall {
-                    CallBadge()
+                LabeledContent(t.status) {
+                    HStack(spacing: 8) {
+                        if store.isInCall {
+                            CallBadge()
+                        }
+                        Text(store.statusText)
+                    }
                 }
             }
             if store.isReady || store.left != nil || store.right != nil || store.charger != nil {

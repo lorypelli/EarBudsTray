@@ -79,6 +79,7 @@
             self.device = nil
             attempt += 1
             queue.async { @Sendable in
+                simpleble_peripheral_set_callback_on_disconnected(device.handle, nil, nil)
                 checked { simpleble_peripheral_disconnect(device.handle, $0) }
             }
         }
@@ -96,6 +97,12 @@
 
         private nonisolated func subscribe(_ device: BluetoothDevice, _ current: Int) {
             let context = Unmanaged.passUnretained(self).toOpaque()
+            guard
+                checked({ simpleble_peripheral_connect(device.handle, $0) }) != nil
+            else {
+                emit(.connectionFailed, current)
+                return
+            }
             simpleble_peripheral_set_callback_on_disconnected(
                 device.handle,
                 { handle, context in
@@ -105,12 +112,6 @@
                     transport.lost(copiedString { simpleble_peripheral_address(handle, $0) })
                 }, context
             )
-            guard
-                checked({ simpleble_peripheral_connect(device.handle, $0) }) != nil
-            else {
-                emit(.connectionFailed, current)
-                return
-            }
             emit(.connected(device), current)
             let isSubscribed =
                 checked {
