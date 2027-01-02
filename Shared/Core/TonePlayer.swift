@@ -71,20 +71,19 @@ enum Tone: Equatable {
 
 #if os(Android)
     final class TonePlayer {
-        private let output = try? AnyDynamicObject(className: "ear.buds.tray.AudioOutput")
+        private let output = AudioOutput()
 
-        var isPlaying: Bool { output?.isPlaying == true }
+        var isPlaying: Bool { output.isPlaying }
 
         func play(_ tone: Tone, _ address: String?) throws {
             guard let address else { throw ToneError.outputNotFound }
-            let isFound: Bool? = try output?.play(address, makeSamples(tone), tone.isLooping)
-            if isFound != true {
+            if !output.play(address, makeSamples(tone), tone.isLooping) {
                 throw ToneError.outputNotFound
             }
         }
 
         func stop() {
-            try? output?.stop() as Void?
+            output.stop()
         }
 
         func releaseOutput() {}

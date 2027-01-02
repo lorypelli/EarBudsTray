@@ -1,7 +1,7 @@
 #if os(Android)
     import SkipFuseUI
 
-    private let output = try? AnyDynamicObject(className: "ear.buds.tray.AudioOutput")
+    private let output = AudioOutput()
 
     struct VolumeRow: View {
         @Environment(EarbudsStore.self) private var store
@@ -32,12 +32,11 @@
 
         private func read() -> Double? {
             guard let address = store.address else { return nil }
-            let found: Double? = try? output?.volume(address)
-            return found
+            return output.volume(address)
         }
 
         private func write(_ value: Double) {
-            try? output?.setVolume(value) as Void?
+            output.setVolume(value)
         }
 
         private func percent(_ value: Double) -> String {
