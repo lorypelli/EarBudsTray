@@ -15,6 +15,9 @@ struct Screen<Content: View>: View {
             }
         }
         .buttonStyle(.bordered)
+        #if os(iOS)
+            .controlSize(.small)
+        #endif
         .overlay {
             if let action = store.rebooting {
                 ProgressView(action == .restart ? t.restarting : t.poweringOff)

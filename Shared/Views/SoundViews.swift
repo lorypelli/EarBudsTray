@@ -44,6 +44,7 @@ struct TestView: View {
                 Button(t.stop) { store.stopTone() }
                     .disabled(store.tone != .sides && store.tone != .sweep)
             }
+            .lineLimit(1)
             Text(description)
                 .font(.caption)
             Text(t.wearEarbuds)
@@ -95,6 +96,7 @@ struct TargetButtons: View {
             Button(t.stop) { stop() }
                 .disabled(!isActive)
         }
+        .lineLimit(1)
         if case .play(let target) = store.pending {
             Confirmation(
                 message: t.removeBeforePlaying, action: t.play
